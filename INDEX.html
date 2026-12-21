@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아카라이브 채널 위키 HTML 생성기</title>
+  <style>
+    /* 기본 리셋 및 다크 슬레이트 UI 토큰 */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-page: #0f141c;
+      --bg-panel: #161d28;
+      --bg-card: #1d2533;
+      --bg-input: #111722;
+      --border: #2e3a4e;
+      --border-strong: #475569;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: #1e3a5f;
+      --danger: #ef4444;
+      --danger-soft: #450a0a;
+      --success: #22c55e;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 상단 앱 헤더 */
+    .app-header {
+      background: linear-gradient(180deg, #1a2333 0%, #141b26 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .app-header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 상단 글로벌 전환 컨트롤 (모드 / 테마) */
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .segmented button:hover {
+      color: var(--text-main);
+    }
+
+    .segmented button.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35);
+    }
+
+    /* 접이식 사용 방법 안내 바 */
+    .guide-wrap {
+      max-width: 1380px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .guide-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .guide-box summary {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .guide-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-box summary::after {
+      content: '열기 ▼';
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .guide-box[open] summary::after {
+      content: '접기 ▲';
+    }
+
+    .guide-content {
+      padding: 0 14px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+    }
+
+    .guide-step {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-step b {
+      color: #60a5fa;
+    }
+
+    /* 메인 2단 레이아웃 */
+    .main-container {
+      max-width: 1380px;
+      margin: 14px auto 36px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* 좌측 입력 폼 패널 */
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .section-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-bar {
+      width: 4px;
+      height: 14px;
+      background-color: var(--accent);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .mode-hidden {
+      display: none !important;
+    }
+
+    /* 우측 sticky 미리보기/코드 패널 */
+    .preview-sticky {
+      position: sticky;
+      top: 16px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background-color: #263144;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: #60a5fa;
+      color: #ffffff;
+      flex: 1 1 auto;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: #93c5fd;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* 아카라이브 배경 시뮬레이터 */
+    .simulator-frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .simulator-header {
+      background-color: #111722;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sim-bg-area {
+      padding: 14px 10px;
+      transition: background-color 0.2s ease;
+      min-height: 360px;
+      max-height: calc(100vh - 240px);
+      overflow-y: auto;
+    }
+
+    .sim-bg-dark {
+      background-color: #1a1a1a;
+    }
+
+    .sim-bg-light {
+      background-color: #ffffff;
+    }
+
+    .code-area {
+      width: 100%;
+      min-height: 440px;
+      max-height: calc(100vh - 240px);
+      background-color: #0b1017;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1e293b;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 9999;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 커스텀 확인 모달 (alert/confirm 대체) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 반응형 (태블릿 / 모바일) */
+    @media (max-width: 960px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-sticky {
+        position: static;
+      }
+
+      .sim-bg-area,
+      .code-area {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-header {
+        padding: 14px 12px;
+      }
+
+      .guide-wrap,
+      .main-container {
+        padding: 0 12px;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .segmented button {
+        padding: 6px 9px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 & 모드/테마 전환 -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand">
+        <div class="brand-icon">W</div>
+        <div>
+          <h1>채널 위키 HTML 생성기</h1>
+          <p>아카라이브 모바일 최적화 인라인 HTML 문서 자동 변환 유틸</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <!-- 1. 양식 모드 전환 -->
+        <div class="segmented" role="group" aria-label="양식 모드 전환">
+          <button type="button" id="btnModeStandard" class="active">정식 문서 (공개·준 공개·직영)</button>
+          <button type="button" id="btnModeStub">토막글 (개인 채널)</button>
+        </div>
+
+        <!-- 2. 생성 HTML 테마 전환 -->
+        <div class="segmented" role="group" aria-label="HTML 테마 전환">
+          <button type="button" id="btnThemeDark" class="active">고대비 다크</button>
+          <button type="button" id="btnThemeLight">라이트</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 접이식 사용 방법 안내 바 -->
+  <div class="guide-wrap">
+    <details class="guide-box">
+      <summary>사용 방법 (처음 쓰시는 분은 눌러서 확인하세요)</summary>
+      <div class="guide-content">
+        <span class="guide-step"><b>1.</b> 양식 모드·테마 선택</span>
+        <span class="guide-step"><b>2.</b> 빈칸 입력</span>
+        <span class="guide-step"><b>3.</b> HTML 코드 복사</span>
+        <span class="guide-step"><b>4.</b> 아카라이브 글쓰기 우측 HTML 모드(&lt;/&gt;) 붙여넣기</span>
+        <span class="guide-step"><b>5.</b> 일반 모드 복귀 후 아이콘 사진 삽입</span>
+      </div>
+    </details>
+  </div>
+
+  <!-- 메인 2단 작업 영역 -->
+  <main class="main-container">
+    <!-- 좌측: 입력 폼 -->
+    <section class="panel" aria-label="문서 정보 입력 폼">
+      <!-- 섹션 1: 공통 기본 정보 -->
+      <div class="section-card">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span class="section-bar"></span>
+            <span>1. 기본 정보 (공통)</span>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showIcon" checked />
+            <span>채널 아이콘 칸 표시</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="channelName">채널명</label>
+            <input type="text" id="channelName" placeholder="예: 채널 위키" />
+          </div>
+
+          <div class="form-group">
+            <label for="channelUrl">채널 주소</label>
+            <input type="text" id="channelUrl" placeholder="예: channelwiki 또는 https://arca.live/b/..." />
+            <span class="hint">슬러그만 쳐도 arca.live/b/주소 로 자동 정리돼요.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="channelTheme">테마 (탭 분류)</label>
+            <select id="channelTheme">
+              <option value="게임">게임</option>
+              <option value="서브컬쳐">서브컬쳐</option>
+              <option value="IT·AI">IT·AI</option>
+              <option value="스포츠">스포츠</option>
+              <option value="정치·시사·사회">정치·시사·사회</option>
+              <option value="문화·취미">문화·취미</option>
+              <option value="지역·국가">지역·국가</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="channelSubtheme">세부 주제 · 분류 (선택)</label>
+            <input type="text" id="channelSubtheme" placeholder="예: 아카이브 · 정보 (비우면 테마만 표시)" />
+          </div>
+
+          <div class="form-group">
+            <label for="channelType">채널 유형</label>
+            <select id="channelType">
+              <option value="공개 채널">공개 채널</option>
+              <option value="준 공개 채널">준 공개 채널</option>
+              <option value="개인 채널">개인 채널</option>
+              <option value="아카 직영">아카 직영</option>
+            </select>
+            <span class="hint" id="typeHint">공개(100명 초과) · 준 공개(60~100명) · 개인(60명 미만) · 아카 직영</span>
+          </div>
+
+          <div class="form-group">
+            <label for="channelStatus">채널 상태</label>
+            <select id="channelStatus">
+              <option value="활성">활성 (초록)</option>
+              <option value="저화력·정전">저화력·정전 (노랑)</option>
+              <option value="관리 공석">관리 공석 (주황)</option>
+              <option value="폐쇄">폐쇄 (빨강)</option>
+              <option value="대피소">대피소 (파랑)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="subscribers">구독자 수</label>
+            <input type="text" id="subscribers" placeholder="예: 약 1,250명 또는 1250" />
+          </div>
+
+          <div class="form-group">
+            <label for="points">
+              <span>보유 포인트</span>
+              <span class="checkbox-row mode-hidden" id="stubPointsToggleWrap">
+                <input type="checkbox" id="showPointsInStub" checked />
+                <span>표시</span>
+              </span>
+            </label>
+            <input type="text" id="points" placeholder="예: 12,340P 또는 12340" />
+          </div>
+
+          <div class="form-group" id="foundedDateGroup">
+            <label for="foundedDate">
+              <span>개설일 (선택)</span>
+              <span class="checkbox-row">
+                <input type="checkbox" id="showFoundedDate" checked />
+                <span>표시</span>
+              </span>
+            </label>
+            <input type="date" id="foundedDate" />
+            <span class="hint">비워두거나 체크 해제 시 항목이 자동 숨김돼요.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="baseDate">기준일 (작성일)</label>
+            <input type="date" id="baseDate" value="2026-12-21" />
+            <span class="hint">출력 시 YYYY년 MM월 DD일 형식으로 자동 통일돼요.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="headMod">주딱</label>
+            <input type="text" id="headMod" placeholder="예: 닉네임 (공석 시 '공석')" />
+            <span class="hint">@ 기호를 붙여도 자동으로 제거돼요.</span>
+          </div>
+
+          <div class="form-group" id="subModGroup">
+            <label for="subMod">파딱 (정식 문서용)</label>
+            <input type="text" id="subMod" placeholder="예: 닉1, 닉2 등 총 5명" />
+            <span class="hint">@ 제외, 많으면 신문고 순 2명 입력 후 등 총 N명</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 정식 문서 전용: 2. 채널 소개 -->
+      <div class="section-card standard-only">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span class="section-bar"></span>
+            <span>2. 채널 소개</span>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showMoodTags" checked />
+            <span>분위기 태그 포함</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="introText">소개 문구</label>
+            <textarea id="introText" placeholder="채널 상단 한 줄 소개 또는 3~5줄 설명을 담백하게 작성하세요."></textarea>
+          </div>
+
+          <div class="form-group full" id="moodTagsGroup">
+            <label for="moodTags">분위기 태그 (쉼표로 구분)</label>
+            <input type="text" id="moodTags" placeholder="예: 정보위주, 질문많음, 창작활성" />
+            <span class="hint"># 기호는 자동으로 붙으며 개수 제한 없이 배지로 생성돼요.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 정식 문서 전용: 3. 주요 탭 & 핵심 규정 -->
+      <div class="section-card standard-only">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span class="section-bar"></span>
+            <span>3. 주요 탭 &amp; 핵심 규정</span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="majorTabs">주요 탭 (쉼표로 구분 · 무제한)</label>
+            <input type="text" id="majorTabs" placeholder="예: 일반, 정보, 질문, 영상, 공지" />
+            <span class="hint">입력한 개수만큼 둥근 직사각형 탭 배지가 자동 생성돼요.</span>
+          </div>
+
+          <div class="form-group full">
+            <label for="bestCut">개념글 컷</label>
+            <input type="text" id="bestCut" placeholder="예: 5추천 / 조회 제한 없음" />
+          </div>
+
+          <div class="form-group full">
+            <label for="coreRules">주의 사항</label>
+            <textarea id="coreRules" placeholder="친목·비틱·깡계 허용 여부 등 뉴비가 실수하기 쉬운 금기 1~2줄 요약"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 정식 문서 전용: 4. 추가 기록 (선택) -->
+      <div class="section-card standard-only">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span class="section-bar" style="background-color:#64748b;"></span>
+            <span>4. 추가 기록 (선택)</span>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showExtraSection" checked />
+            <span>섹션 포함</span>
+          </label>
+        </div>
+
+        <div class="form-grid" id="extraFieldsWrap">
+          <div class="form-group full">
+            <label for="extraActivity">화력 · 리젠 체감</label>
+            <input type="text" id="extraActivity" placeholder="예: 하루 글 15개 내외, 저녁·주말 위주 (비우면 자동 생략)" />
+          </div>
+
+          <div class="form-group full">
+            <label for="extraGuides">대표 고정 글 · 길라잡이</label>
+            <input type="text" id="extraGuides" placeholder="예: 입문 가이드, FAQ, 신문고 운영 중 (비우면 자동 생략)" />
+          </div>
+
+          <div class="form-group full">
+            <label for="extraRelated">연관 · 자매 채널</label>
+            <input type="text" id="extraRelated" placeholder="예: 관련 채널명 (arca.live/b/주소) (비우면 자동 생략)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 토막글 전용 섹션 -->
+      <div class="section-card stub-only mode-hidden">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span class="section-bar" style="background-color:#64748b;"></span>
+            <span>채널 요약 &amp; 메모 (토막글 전용)</span>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showStubMemo" checked />
+            <span>메모 표시</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="stubSummary">채널 요약 (1~3줄 내외)</label>
+            <textarea id="stubSummary" placeholder="다루는 주제와 채널 특징을 1~3줄 내외로 간단히 작성하세요."></textarea>
+          </div>
+
+          <div class="form-group full" id="stubMemoGroup">
+            <label for="stubMemo">메모 (선택)</label>
+            <input type="text" id="stubMemo" placeholder="예: 파딱 정보, 대피소 여부, 연관 채널 등 짧은 참고 사항" />
+            <span class="hint">비워두거나 체크 해제 시 메모 박스가 자동 생략돼요.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우측: 실시간 미리보기 / HTML 코드 -->
+    <section class="panel preview-sticky" aria-label="미리보기 및 HTML 코드 출력">
+      <div class="preview-toolbar">
+        <div class="segmented" role="group" aria-label="우측 뷰 전환">
+          <button type="button" id="btnViewPreview" class="active">실시간 미리보기</button>
+          <button type="button" id="btnViewCode">HTML 코드</button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="btnCopy" class="btn btn-primary">HTML 코드 복사</button>
+        <button type="button" id="btnSample" class="btn">예시 채우기</button>
+        <button type="button" id="btnDownload" class="btn">.html 저장</button>
+        <button type="button" id="btnReset" class="btn btn-danger">초기화</button>
+      </div>
+
+      <!-- 미리보기 뷰 -->
+      <div id="previewView" class="simulator-frame">
+        <div class="simulator-header">
+          <span>아카라이브 배경 시뮬레이터</span>
+          <div class="segmented" style="padding:2px;">
+            <button type="button" id="btnSimDark" class="active" style="padding:4px 9px;font-size:11px;">다크 #1a1a1a</button>
+            <button type="button" id="btnSimLight" style="padding:4px 9px;font-size:11px;">라이트 #ffffff</button>
+          </div>
+        </div>
+        <div id="simBgArea" class="sim-bg-area sim-bg-dark">
+          <div id="previewMount"></div>
+        </div>
+      </div>
+
+      <!-- HTML 코드 뷰 -->
+      <div id="codeView" class="mode-hidden">
+        <textarea id="codeOutput" class="code-area" readonly aria-label="생성된 HTML 코드"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- 복사 완료 토스트 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 초기화 확인 모달 (confirm 대체) -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle">입력값을 모두 초기화할까요?</h3>
+      <p>작성 중인 모든 내용이 지워지며 되돌릴 수 없습니다. 기준일은 오늘 기본값(2026-12-21)으로 유지됩니다.</p>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelReset" class="btn">취소</button>
+        <button type="button" id="btnConfirmReset" class="btn btn-danger" style="background:#7f1d1d;color:#fecaca;">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 상태 관리 ---
+      const state = {
+        mode: 'standard', // 'standard' | 'stub'
+        theme: 'dark',    // 'dark' | 'light'
+        view: 'preview',  // 'preview' | 'code'
+        simBg: 'dark'     // 'dark' | 'light'
+      };
+
+      // --- DOM 참조 ---
+      const el = (id) => document.getElementById(id);
+
+      const inputs = {
+        showIcon: el('showIcon'),
+        channelName: el('channelName'),
+        channelUrl: el('channelUrl'),
+        channelTheme: el('channelTheme'),
+        channelSubtheme: el('channelSubtheme'),
+        channelType: el('channelType'),
+        channelStatus: el('channelStatus'),
+        subscribers: el('subscribers'),
+        points: el('points'),
+        showPointsInStub: el('showPointsInStub'),
+        showFoundedDate: el('showFoundedDate'),
+        foundedDate: el('foundedDate'),
+        baseDate: el('baseDate'),
+        headMod: el('headMod'),
+        subMod: el('subMod'),
+        introText: el('introText'),
+        showMoodTags: el('showMoodTags'),
+        moodTags: el('moodTags'),
+        majorTabs: el('majorTabs'),
+        bestCut: el('bestCut'),
+        coreRules: el('coreRules'),
+        showExtraSection: el('showExtraSection'),
+        extraActivity: el('extraActivity'),
+        extraGuides: el('extraGuides'),
+        extraRelated: el('extraRelated'),
+        stubSummary: el('stubSummary'),
+        showStubMemo: el('showStubMemo'),
+        stubMemo: el('stubMemo')
+      };
+
+      // --- 테마 팔레트 정의 ---
+      const PALETTES = {
+        dark: {
+          outerBg: '#1e2430',
+          outerBorder: '#475569',
+          headerBg: '#283142',
+          headerBorder: '#52637d',
+          headerTop: '#60a5fa',
+          cardBg: '#252d3c',
+          cardBorder: '#475569',
+          rowBg: '#1c2330',
+          divider: '#3e4c63',
+          title: '#ffffff',
+          text: '#f1f5f9',
+          sub: '#cbd5e1',
+          accent: '#93c5fd',
+          accentStrong: '#bfdbfe',
+          bar: '#60a5fa',
+          barMuted: '#94a3b8',
+          wikiBadgeBg: '#1e3a5f',
+          wikiBadgeText: '#dbeafe',
+          wikiBadgeBorder: '#60a5fa',
+          tabBg: '#334155',
+          tabText: '#f8fafc',
+          tabBorder: '#64748b',
+          moodBg: '#1e3a5f',
+          moodText: '#bfdbfe',
+          moodBorder: '#3b82f6',
+          iconBg: '#1c2330',
+          iconBorder: '#64748b',
+          footerBg: '#283142',
+          footerBorder: '#475569',
+          types: {
+            '공개 채널': { bg: '#14532d', text: '#bbf7d0', border: '#4ade80' },
+            '준 공개 채널': { bg: '#1e3a8a', text: '#bfdbfe', border: '#60a5fa' },
+            '개인 채널': { bg: '#334155', text: '#f1f5f9', border: '#94a3b8' },
+            '아카 직영': { bg: '#3b0764', text: '#e9d5ff', border: '#c084fc' }
+          },
+          statuses: {
+            '활성': { bg: '#14532d', text: '#bbf7d0', border: '#4ade80' },
+            '저화력·정전': { bg: '#713f12', text: '#fef08a', border: '#facc15' },
+            '관리 공석': { bg: '#7c2d12', text: '#fed7aa', border: '#fb923c' },
+            '폐쇄': { bg: '#7f1d1d', text: '#fecaca', border: '#f87171' },
+            '대피소': { bg: '#1e3a8a', text: '#bfdbfe', border: '#60a5fa' }
+          }
+        },
+        light: {
+          outerBg: '#f1f5f9',
+          outerBorder: '#cbd5e1',
+          headerBg: '#ffffff',
+          headerBorder: '#cbd5e1',
+          headerTop: '#2563eb',
+          cardBg: '#ffffff',
+          cardBorder: '#cbd5e1',
+          rowBg: '#f8fafc',
+          divider: '#e2e8f0',
+          title: '#0f172a',
+          text: '#1e293b',
+          sub: '#475569',
+          accent: '#1d4ed8',
+          accentStrong: '#1e40af',
+          bar: '#2563eb',
+          barMuted: '#64748b',
+          wikiBadgeBg: '#dbeafe',
+          wikiBadgeText: '#1d4ed8',
+          wikiBadgeBorder: '#93c5fd',
+          tabBg: '#f1f5f9',
+          tabText: '#1e293b',
+          tabBorder: '#cbd5e1',
+          moodBg: '#eff6ff',
+          moodText: '#1d4ed8',
+          moodBorder: '#93c5fd',
+          iconBg: '#f8fafc',
+          iconBorder: '#94a3b8',
+          footerBg: '#e2e8f0',
+          footerBorder: '#cbd5e1',
+          types: {
+            '공개 채널': { bg: '#dcfce7', text: '#15803d', border: '#22c55e' },
+            '준 공개 채널': { bg: '#dbeafe', text: '#1d4ed8', border: '#3b82f6' },
+            '개인 채널': { bg: '#e2e8f0', text: '#334155', border: '#64748b' },
+            '아카 직영': { bg: '#f3e8ff', text: '#7e22ce', border: '#a855f7' }
+          },
+          statuses: {
+            '활성': { bg: '#dcfce7', text: '#15803d', border: '#22c55e' },
+            '저화력·정전': { bg: '#fef9c3', text: '#a16207', border: '#eab308' },
+            '관리 공석': { bg: '#ffedd5', text: '#c2410c', border: '#f97316' },
+            '폐쇄': { bg: '#fee2e2', text: '#b91c1c', border: '#ef4444' },
+            '대피소': { bg: '#dbeafe', text: '#1d4ed8', border: '#3b82f6' }
+          }
+        }
+      };
+
+      // --- 유틸 함수 ---
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeWithBr(str) {
+        return escapeHtml(str).replace(/\r?\n/g, '<br>');
+      }
+
+      // arca.live/b/... 중복 없이 깔끔하게 정규화
+      function normalizeArcaUrl(raw) {
+        let val = String(raw || '').trim();
+        if (!val) return 'arca.live/b/주소입력';
+        val = val.replace(/^https?:\/\//i, '');
+        val = val.replace(/^arca\.live\/b\//i, '');
+        val = val.replace(/^b\//i, '');
+        val = val.replace(/^\/+/, '');
+        return 'arca.live/b/' + val;
+      }
+
+      // YYYY-MM-DD -> YYYY년 MM월 DD일
+      function formatKoreanDate(isoDate) {
+        const val = String(isoDate || '').trim();
+        if (!val) return '';
+        const match = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) return val;
+        return `${match[1]}년 ${match[2]}월 ${match[3]}일`;
+      }
+
+      // @ 기호 제거
+      function stripAt(str) {
+        return String(str || '').replace(/@/g, '').trim();
+      }
+
+      // 쉼표 구분 문자열 -> 배열
+      function splitComma(str) {
+        return String(str || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      // 순수 숫자만 넣었을 때 단위 보정
+      function formatSubscribers(raw) {
+        const val = String(raw || '').trim();
+        if (!val) return '미기재';
+        if (/^\d+$/.test(val)) return `약 ${Number(val).toLocaleString('ko-KR')}명`;
+        return val;
+      }
+
+      function formatPoints(raw) {
+        const val = String(raw || '').trim();
+        if (!val) return '미기재';
+        if (/^\d+$/.test(val)) return `${Number(val).toLocaleString('ko-KR')}P`;
+        return val;
+      }
+
+      // 배지 스타일 문자열 생성
+      function pillStyle(bg, text, border, extra = '') {
+        return `display:inline-block;padding:2px 8px;background-color:${bg};color:${text};border:1px solid ${border};border-radius:999px;font-size:10px;font-weight:bold;line-height:1.35;${extra}`;
+      }
+
+      // --- HTML 코드 생성기 ---
+      function generateHtml() {
+        const p = PALETTES[state.theme];
+        const isStub = state.mode === 'stub';
+
+        const name = escapeHtml(inputs.channelName.value.trim() || '채널명 입력');
+        const url = escapeHtml(normalizeArcaUrl(inputs.channelUrl.value));
+        const themeName = escapeHtml(inputs.channelTheme.value);
+        const subthemeRaw = inputs.channelSubtheme.value.trim();
+        const themeDisplay = subthemeRaw ? `${themeName} / ${escapeHtml(subthemeRaw)}` : themeName;
+
+        const typeVal = inputs.channelType.value;
+        const typeStyle = p.types[typeVal] || p.types['공개 채널'];
+        const statusVal = inputs.channelStatus.value;
+        const statusStyle = p.statuses[statusVal] || p.statuses['활성'];
+
+        const subs = escapeHtml(formatSubscribers(inputs.subscribers.value));
+        const pts = escapeHtml(formatPoints(inputs.points.value));
+        const showFounded = inputs.showFoundedDate.checked && inputs.foundedDate.value.trim() !== '';
+        const foundedStr = escapeHtml(formatKoreanDate(inputs.foundedDate.value));
+        const baseStr = escapeHtml(formatKoreanDate(inputs.baseDate.value) || '2026년 12월 21일');
+        const headMod = escapeHtml(stripAt(inputs.headMod.value) || '공석');
+        const subMod = escapeHtml(stripAt(inputs.subMod.value) || '없음');
+
+        const badgeLabel = isStub ? 'CHANNEL WIKI &middot; 토막글' : 'CHANNEL WIKI';
+        const headerTopColor = isStub ? p.barMuted : p.headerTop;
+        const headerSub = subthemeRaw ? `${themeName} &middot; ${escapeHtml(subthemeRaw)}` : themeName;
+
+        // 인포박스 행 헬퍼
+        const makeRow = (label, valueHtml, isLast, labelWidth = '78px') => {
+          const border = isLast ? '' : `border-bottom:1px solid ${p.divider};`;
+          return `<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;${border}font-size:12px;line-height:1.5;">
+        <div style="width:${labelWidth};flex-shrink:0;color:${p.accent};font-weight:bold;">${label}</div>
+        <div style="flex:1;min-width:0;color:${p.text};word-break:break-word;">${valueHtml}</div>
+      </div>`;
+        };
+
+        // --- 토막글 모드 ---
+        if (isStub) {
+          const iconBlock = inputs.showIcon.checked
+            ? `<div style="width:56px;height:56px;flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-color:${p.iconBg};border:1px dashed ${p.iconBorder};border-radius:10px;color:${p.sub};font-size:9px;text-align:center;line-height:1.25;padding:3px;">[아이콘<br>삽입]</div>`
+            : '';
+
+          const rows = [
+            { label: '채널 주소', val: `<span style="color:${p.accentStrong};">${url}</span>` },
+            { label: '탭 분류', val: themeDisplay },
+            { label: '구독자 수', val: subs }
+          ];
+          if (inputs.showPointsInStub.checked) {
+            rows.push({ label: '보유 포인트', val: pts });
+          }
+          if (showFounded) {
+            rows.push({ label: '개설일', val: foundedStr });
+          }
+          rows.push({ label: '주딱', val: headMod });
+          rows.push({ label: '기준일', val: baseStr });
+
+          const rowsHtml = rows
+            .map((r, i) => makeRow(r.label, r.val, i === rows.length - 1, '70px'))
+            .join('\n      ');
+
+          const summaryHtml = escapeWithBr(inputs.stubSummary.value.trim() || '다루는 주제와 채널 특징을 1~3줄 내외로 간단히 작성.');
+          const memoRaw = inputs.stubMemo.value.trim();
+          const memoBlock = inputs.showStubMemo.checked && memoRaw
+            ? `\n  <!-- 메모 (선택) -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.rowBg};border:1px dashed ${p.iconBorder};border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:11px;color:${p.sub};line-height:1.5;">
+    <strong style="color:${p.title};">메모:</strong> ${escapeWithBr(memoRaw)}
+  </div>`
+            : '';
+
+          return `<div style="width:100%;max-width:100%;box-sizing:border-box;margin:8px 0;padding:10px 8px 12px;background-color:${p.outerBg};border:1px solid ${p.outerBorder};border-radius:12px;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:${p.text};line-height:1.5;word-break:keep-all;overflow-wrap:break-word;">
+  <!-- 상단 컴팩트 헤더 -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.headerBg};border:1px solid ${p.headerBorder};border-top:3px solid ${headerTopColor};border-radius:10px;padding:10px;margin-bottom:10px;">
+    <div style="display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;">
+      ${iconBlock}
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">
+          <span style="${pillStyle(p.wikiBadgeBg, p.wikiBadgeText, p.wikiBadgeBorder)}">${badgeLabel}</span>
+          <span style="${pillStyle(typeStyle.bg, typeStyle.text, typeStyle.border)}">${escapeHtml(typeVal)}</span>
+          <span style="${pillStyle(statusStyle.bg, statusStyle.text, statusStyle.border)}">${escapeHtml(statusVal)}</span>
+        </div>
+        <h3 style="margin:0;font-size:16px;line-height:1.3;color:${p.title};font-weight:bold;word-break:break-word;">${name}</h3>
+        <div style="margin-top:2px;font-size:11px;color:${p.sub};">${headerSub}</div>
+      </div>
+    </div>
+  </div>
+  <!-- 최소 기본 정보 -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-radius:10px;padding:4px 10px;margin-bottom:10px;">
+      ${rowsHtml}
+  </div>
+  <!-- 채널 요약 -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-left:4px solid ${p.barMuted};border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:${p.text};line-height:1.55;">
+    <div style="font-size:11px;font-weight:bold;color:${p.accent};margin-bottom:3px;">채널 요약</div>
+    ${summaryHtml}
+  </div>${memoBlock}
+  <!-- 하단 토막글 안내 -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.footerBg};border:1px solid ${p.footerBorder};border-radius:8px;padding:7px 9px;text-align:center;font-size:10px;color:${p.sub};line-height:1.5;">
+    구독자 60명 미만 <strong style="color:${p.title};">개인 채널 토막글</strong>입니다. (${baseStr} 기준)<br>
+    60명 이상 도달 시 준 공개·공개 양식으로 승격 &middot; 수정/비공개 요청은 <strong style="color:${p.accent};">제보·수정요청 탭</strong>으로 남겨주세요.
+  </div>
+</div>`;
+        }
+
+        // --- 정식 문서 모드 ---
+        const iconBlock = inputs.showIcon.checked
+          ? `\n    <div style="width:76px;height:76px;margin:0 auto 8px auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-color:${p.iconBg};border:1px dashed ${p.iconBorder};border-radius:14px;color:${p.sub};font-size:10px;line-height:1.3;padding:4px;">[채널 아이콘<br>삽입]</div>`
+          : '';
+
+        const infoRows = [
+          { label: '채널명', val: name },
+          { label: '채널 주소', val: `<span style="color:${p.accentStrong};">${url}</span>` },
+          { label: '테마 · 분류', val: themeDisplay },
+          { label: '채널 유형', val: escapeHtml(typeVal) },
+          { label: '채널 상태', val: escapeHtml(statusVal) },
+          { label: '구독자 수', val: subs },
+          { label: '보유 포인트', val: pts }
+        ];
+        if (showFounded) {
+          infoRows.push({ label: '개설일', val: foundedStr });
+        }
+        infoRows.push({ label: '주딱', val: headMod });
+        infoRows.push({ label: '파딱', val: subMod });
+        infoRows.push({ label: '기준일', val: baseStr });
+
+        const infoRowsHtml = infoRows
+          .map((r, i) => makeRow(r.label, r.val, i === infoRows.length - 1, '78px'))
+          .join('\n      ');
+
+        // 채널 소개 & 분위기 태그
+        const introHtml = escapeWithBr(inputs.introText.value.trim() || '채널에서 주로 다루는 주제와 특징을 작성하세요.');
+        const moodList = splitComma(inputs.moodTags.value);
+        const moodBlock = inputs.showMoodTags.checked && moodList.length > 0
+          ? `\n      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid ${p.divider};">
+        ${moodList
+          .map((tag) => {
+            const clean = tag.replace(/^#+/, '');
+            return `<span style="display:inline-block;padding:2px 8px;background-color:${p.moodBg};color:${p.moodText};border:1px solid ${p.moodBorder};border-radius:999px;font-size:10px;font-weight:bold;">#${escapeHtml(clean)}</span>`;
+          })
+          .join('\n        ')}
+      </div>`
+          : '';
+
+        // 주요 탭 (무제한)
+        const tabList = splitComma(inputs.majorTabs.value);
+        const tabsHtml = (tabList.length > 0 ? tabList : ['일반'])
+          .map(
+            (t) =>
+              `<span style="display:inline-block;padding:2px 7px;background-color:${p.tabBg};color:${p.tabText};border:1px solid ${p.tabBorder};border-radius:4px;font-size:10px;font-weight:bold;">${escapeHtml(t)}</span>`
+          )
+          .join('\n        ');
+
+        const bestCut = escapeHtml(inputs.bestCut.value.trim() || '별도 안내 없음');
+        const rules = escapeWithBr(inputs.coreRules.value.trim() || '채널 공지 확인 권장');
+
+        // 4. 추가 기록 (선택, 빈칸인 줄 자동 생략)
+        let extraSectionHtml = '';
+        if (inputs.showExtraSection.checked) {
+          const extraItems = [];
+          const act = inputs.extraActivity.value.trim();
+          const gui = inputs.extraGuides.value.trim();
+          const rel = inputs.extraRelated.value.trim();
+          if (act) extraItems.push({ label: '화력 · 리젠 체감', val: escapeWithBr(act) });
+          if (gui) extraItems.push({ label: '대표 고정 글 · 길라잡이', val: escapeWithBr(gui) });
+          if (rel) extraItems.push({ label: '연관 · 자매 채널', val: escapeWithBr(rel) });
+
+          if (extraItems.length > 0) {
+            const extraRows = extraItems
+              .map((item, i) => {
+                const border = i === extraItems.length - 1 ? '' : `margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid ${p.divider};`;
+                return `<div style="${border}"><strong style="color:${p.title};">&bull; ${item.label}:</strong> ${item.val}</div>`;
+              })
+              .join('\n      ');
+
+            extraSectionHtml = `\n  <!-- 4. 추가 기록 (선택) -->
+  <div style="width:100%;box-sizing:border-box;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;margin-bottom:6px;padding-left:2px;">
+      <span style="display:inline-block;width:4px;height:14px;background-color:${p.barMuted};margin-right:6px;border-radius:2px;"></span>
+      <span style="font-size:14px;font-weight:bold;color:${p.title};">4. 추가 기록 <span style="color:${p.sub};font-size:11px;font-weight:normal;">(선택)</span></span>
+    </div>
+    <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-radius:8px;padding:9px 10px;font-size:11px;color:${p.text};line-height:1.55;">
+      ${extraRows}
+    </div>
+  </div>`;
+          }
+        }
+
+        return `<div style="width:100%;max-width:100%;box-sizing:border-box;margin:8px 0;padding:12px 8px 14px;background-color:${p.outerBg};border:1px solid ${p.outerBorder};border-radius:12px;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:${p.text};line-height:1.5;word-break:keep-all;overflow-wrap:break-word;">
+  <!-- 상단 헤더 -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.headerBg};border:1px solid ${p.headerBorder};border-top:3px solid ${headerTopColor};border-radius:10px;padding:14px 10px 12px;margin-bottom:14px;text-align:center;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px;">
+      <span style="${pillStyle(p.wikiBadgeBg, p.wikiBadgeText, p.wikiBadgeBorder, 'letter-spacing:0.4px;')}">${badgeLabel}</span>
+      <span style="${pillStyle(typeStyle.bg, typeStyle.text, typeStyle.border)}">${escapeHtml(typeVal)}</span>
+      <span style="${pillStyle(statusStyle.bg, statusStyle.text, statusStyle.border)}">${escapeHtml(statusVal)}</span>
+    </div>${iconBlock}
+    <h2 style="margin:0;font-size:18px;line-height:1.35;color:${p.title};font-weight:bold;word-break:break-word;">${name}</h2>
+    <p style="margin:4px 0 0 0;font-size:11px;color:${p.sub};">${headerSub}</p>
+  </div>
+  <!-- 1. 기본 정보 -->
+  <div style="width:100%;box-sizing:border-box;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;margin-bottom:6px;padding-left:2px;">
+      <span style="display:inline-block;width:4px;height:14px;background-color:${p.bar};margin-right:6px;border-radius:2px;"></span>
+      <span style="font-size:14px;font-weight:bold;color:${p.title};">1. 기본 정보</span>
+    </div>
+    <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-radius:10px;padding:4px 10px;">
+      ${infoRowsHtml}
+    </div>
+  </div>
+  <!-- 2. 채널 소개 -->
+  <div style="width:100%;box-sizing:border-box;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;margin-bottom:6px;padding-left:2px;">
+      <span style="display:inline-block;width:4px;height:14px;background-color:${p.bar};margin-right:6px;border-radius:2px;"></span>
+      <span style="font-size:14px;font-weight:bold;color:${p.title};">2. 채널 소개</span>
+    </div>
+    <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-left:4px solid ${p.bar};border-radius:8px;padding:10px;font-size:12px;color:${p.text};line-height:1.55;">
+      ${introHtml}${moodBlock}
+    </div>
+  </div>
+  <!-- 3. 주요 탭 & 핵심 규정 -->
+  <div style="width:100%;box-sizing:border-box;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;margin-bottom:6px;padding-left:2px;">
+      <span style="display:inline-block;width:4px;height:14px;background-color:${p.bar};margin-right:6px;border-radius:2px;"></span>
+      <span style="font-size:14px;font-weight:bold;color:${p.title};">3. 주요 탭 &amp; 핵심 규정</span>
+    </div>
+    <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-radius:8px;padding:9px 10px;font-size:12px;">
+      <div style="font-size:11px;color:${p.accent};font-weight:bold;margin-bottom:5px;">주요 탭</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px;">
+        ${tabsHtml}
+      </div>
+      <div style="font-size:11px;color:${p.accent};font-weight:bold;margin-bottom:4px;padding-top:7px;border-top:1px solid ${p.divider};">핵심 규정 요약</div>
+      <div style="font-size:11px;color:${p.text};line-height:1.55;">
+        &bull; 개념글 컷: ${bestCut}<br>
+        &bull; 주의 사항: ${rules}
+      </div>
+    </div>
+  </div>${extraSectionHtml}
+  <!-- 하단 기준일 및 수정/삭제 요청 안내 -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.footerBg};border:1px solid ${p.footerBorder};border-radius:8px;padding:8px 10px;text-align:center;font-size:10px;color:${p.sub};line-height:1.5;">
+    본 문서는 <strong style="color:${p.title};">${baseStr}</strong> 기준으로 작성된 비공식 기록입니다.<br>
+    정보 변동 &middot; 오류 수정 &middot; 완장 닉네임 비공개 요청은 <strong style="color:${p.accent};">제보·수정요청 탭</strong>으로 남겨주세요.
+  </div>
+</div>`;
+      }
+
+      // --- 화면 갱신 ---
+      function render() {
+        const html = generateHtml();
+        el('previewMount').innerHTML = html;
+        el('codeOutput').value = html;
+
+        // 선택 입력 토글 상태 반영
+        el('foundedDate').disabled = !inputs.showFoundedDate.checked;
+        el('moodTagsGroup').classList.toggle('mode-hidden', !inputs.showMoodTags.checked);
+        el('extraFieldsWrap').classList.toggle('mode-hidden', !inputs.showExtraSection.checked);
+        el('stubMemoGroup').classList.toggle('mode-hidden', !inputs.showStubMemo.checked);
+      }
+
+      function applyModeUI() {
+        const isStub = state.mode === 'stub';
+        el('btnModeStandard').classList.toggle('active', !isStub);
+        el('btnModeStub').classList.toggle('active', isStub);
+
+        document.querySelectorAll('.standard-only').forEach((node) => {
+          node.classList.toggle('mode-hidden', isStub);
+        });
+        document.querySelectorAll('.stub-only').forEach((node) => {
+          node.classList.toggle('mode-hidden', !isStub);
+        });
+
+        el('subModGroup').classList.toggle('mode-hidden', isStub);
+        el('stubPointsToggleWrap').classList.toggle('mode-hidden', !isStub);
+        el('typeHint').textContent = isStub
+          ? "토막글 기본 추천은 '개인 채널'이며, 필요시 자유롭게 변경할 수 있어요."
+          : '공개(100명 초과) · 준 공개(60~100명) · 개인(60명 미만) · 아카 직영';
+
+        render();
+      }
+
+      function applyThemeUI() {
+        const isDark = state.theme === 'dark';
+        el('btnThemeDark').classList.toggle('active', isDark);
+        el('btnThemeLight').classList.toggle('active', !isDark);
+        render();
+      }
+
+      function applyViewUI() {
+        const isPreview = state.view === 'preview';
+        el('btnViewPreview').classList.toggle('active', isPreview);
+        el('btnViewCode').classList.toggle('active', !isPreview);
+        el('previewView').classList.toggle('mode-hidden', !isPreview);
+        el('codeView').classList.toggle('mode-hidden', isPreview);
+      }
+
+      function applySimBgUI() {
+        const isDark = state.simBg === 'dark';
+        el('btnSimDark').classList.toggle('active', isDark);
+        el('btnSimLight').classList.toggle('active', !isDark);
+        const area = el('simBgArea');
+        area.classList.toggle('sim-bg-dark', isDark);
+        area.classList.toggle('sim-bg-light', !isDark);
+      }
+
+      // --- 토스트 알림 ---
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      // --- 예시 데이터 채우기 ---
+      function fillSampleData() {
+        inputs.showIcon.checked = true;
+        inputs.channelName.value = '채널 위키';
+        inputs.channelUrl.value = 'channelwiki';
+        inputs.channelTheme.value = '기타';
+        inputs.channelSubtheme.value = '아카이브 · 정보';
+        inputs.channelType.value = state.mode === 'stub' ? '개인 채널' : '공개 채널';
+        inputs.channelStatus.value = '활성';
+        inputs.subscribers.value = '약 320명';
+        inputs.points.value = '15,400P';
+        inputs.showPointsInStub.checked = true;
+        inputs.showFoundedDate.checked = true;
+        inputs.foundedDate.value = '2026-12-01';
+        inputs.baseDate.value = '2026-12-21';
+        inputs.headMod.value = '위키주딱';
+        inputs.subMod.value = '파딱1, 파딱2 등 총 3명';
+
+        inputs.introText.value = '아카라이브에 존재하는 크고 작은 채널들을 보기 편하게 기록하고 소개하는 아카이브 채널입니다.\n관심 있는 분야의 숨은 채널을 찾거나 우리 채널을 알리고 싶을 때 편하게 이용할 수 있습니다.';
+        inputs.showMoodTags.checked = true;
+        inputs.moodTags.value = '정보위주, 아카이브, 뉴비환영';
+        inputs.majorTabs.value = '게임, 서브컬쳐, IT·AI, 스포츠, 정치·시사·사회, 문화·취미, 지역·국가, 기타';
+        inputs.bestCut.value = '5추천 / 조회 제한 없음';
+        inputs.coreRules.value = '깡계 위키 작성·야짤·정치 얘기 1달 차단, 분탕·분쟁 유도 1일 차단(경고성).';
+        inputs.showExtraSection.checked = true;
+        inputs.extraActivity.value = '하루 글 10~20개 내외, 저녁 시간대 활발';
+        inputs.extraGuides.value = '채널 이용 규정, 게시글 작성 규정 안내, 제보·수정요청 탭 상시 운영';
+        inputs.extraRelated.value = '아카라이브 공지 채널 (arca.live/b/breaking)';
+
+        inputs.stubSummary.value = '특정 소규모 주제를 다루는 아카라이브 채널입니다.\n정보 공유와 질문 위주로 조용하게 운영 중입니다.';
+        inputs.showStubMemo.checked = true;
+        inputs.stubMemo.value = '구독자 60명 이상 도달 시 정식 문서 양식으로 승격 예정.';
+
+        render();
+      }
+
+      // --- 초기화 ---
+      function resetAll() {
+        inputs.channelName.value = '';
+        inputs.channelUrl.value = '';
+        inputs.channelSubtheme.value = '';
+        inputs.subscribers.value = '';
+        inputs.points.value = '';
+        inputs.foundedDate.value = '';
+        inputs.baseDate.value = '2026-12-21';
+        inputs.headMod.value = '';
+        inputs.subMod.value = '';
+        inputs.introText.value = '';
+        inputs.moodTags.value = '';
+        inputs.majorTabs.value = '';
+        inputs.bestCut.value = '';
+        inputs.coreRules.value = '';
+        inputs.extraActivity.value = '';
+        inputs.extraGuides.value = '';
+        inputs.extraRelated.value = '';
+        inputs.stubSummary.value = '';
+        inputs.stubMemo.value = '';
+        render();
+        showToast('입력값을 초기화했습니다.');
+      }
+
+      // --- HTML 복사 (Clipboard API + Fallback) ---
+      function copyHtmlCode() {
+        const text = el('codeOutput').value;
+        const onDone = () => showToast('복사 완료! 아카라이브 HTML 모드(</>)에 붙여넣으세요.');
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard
+            .writeText(text)
+            .then(onDone)
+            .catch(() => fallbackCopy(text, onDone));
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, callback) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        try {
+          document.execCommand('copy');
+          callback();
+        } catch (err) {
+          showToast('복사에 실패했습니다. HTML 코드 탭에서 직접 복사해주세요.');
+        } finally {
+          document.body.removeChild(temp);
+        }
+      }
+
+      // --- .html 파일 다운로드 ---
+      function downloadHtml() {
+        const html = el('codeOutput').value;
+        const rawName = inputs.channelName.value.trim() || '채널위키';
+        const safeName = rawName.replace(/[\\/:*?"<>|]/g, '_');
+        const suffix = state.mode === 'stub' ? '_토막글' : '_정식문서';
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeName}${suffix}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`${safeName}${suffix}.html 파일을 저장했습니다.`);
+      }
+
+      // --- 이벤트 바인딩 ---
+      Object.values(inputs).forEach((node) => {
+        node.addEventListener('input', render);
+        node.addEventListener('change', render);
+      });
+
+      el('btnModeStandard').addEventListener('click', () => {
+        state.mode = 'standard';
+        applyModeUI();
+      });
+
+      el('btnModeStub').addEventListener('click', () => {
+        state.mode = 'stub';
+        applyModeUI();
+      });
+
+      el('btnThemeDark').addEventListener('click', () => {
+        state.theme = 'dark';
+        applyThemeUI();
+      });
+
+      el('btnThemeLight').addEventListener('click', () => {
+        state.theme = 'light';
+        applyThemeUI();
+      });
+
+      el('btnViewPreview').addEventListener('click', () => {
+        state.view = 'preview';
+        applyViewUI();
+      });
+
+      el('btnViewCode').addEventListener('click', () => {
+        state.view = 'code';
+        applyViewUI();
+      });
+
+      el('btnSimDark').addEventListener('click', () => {
+        state.simBg = 'dark';
+        applySimBgUI();
+      });
+
+      el('btnSimLight').addEventListener('click', () => {
+        state.simBg = 'light';
+        applySimBgUI();
+      });
+
+      el('btnCopy').addEventListener('click', copyHtmlCode);
+      el('btnSample').addEventListener('click', () => {
+        fillSampleData();
+        showToast('예시 데이터를 채웠습니다.');
+      });
+      el('btnDownload').addEventListener('click', downloadHtml);
+
+      el('btnReset').addEventListener('click', () => el('resetModal').classList.add('open'));
+      el('btnCancelReset').addEventListener('click', () => el('resetModal').classList.remove('open'));
+      el('btnConfirmReset').addEventListener('click', () => {
+        el('resetModal').classList.remove('open');
+        resetAll();
+      });
+
+      // 초기 실행
+      fillSampleData();
+      applyModeUI();
+      applyThemeUI();
+      applyViewUI();
+      applySimBgUI();
+    })();
+  </script>
+</body>
+</html>
