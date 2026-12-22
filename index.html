@@ -727,7 +727,7 @@
 
           <div class="form-group">
             <label for="baseDate">기준일 (작성일)</label>
-            <input type="date" id="baseDate" value="2026-12-21" />
+            <input type="date" id="baseDate" />
             <span class="hint">출력 시 YYYY년 MM월 DD일 형식으로 자동 통일돼요.</span>
           </div>
 
@@ -903,7 +903,7 @@
   <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
     <div class="modal-card">
       <h3 id="resetModalTitle">입력값을 모두 초기화할까요?</h3>
-      <p>작성 중인 모든 내용이 지워지며 되돌릴 수 없습니다. 기준일은 오늘 기본값(2026-12-21)으로 유지됩니다.</p>
+      <p>작성 중인 모든 내용이 지워지며 되돌릴 수 없습니다. 기준일은 오늘 날짜로 유지됩니다.</p>
       <div class="modal-actions">
         <button type="button" id="btnCancelReset" class="btn">취소</button>
         <button type="button" id="btnConfirmReset" class="btn btn-danger" style="background:#7f1d1d;color:#fecaca;">초기화</button>
@@ -1074,10 +1074,22 @@
         return 'arca.live/b/' + val;
       }
 
-      // YYYY-MM-DD -> YYYY년 MM월 DD일
-      function formatKoreanDate(isoDate) {
-        const val = String(isoDate || '').trim();
-        if (!val) return '';
+      // 브라우저 로컬 시간(한국 시간) 기준으로 오늘 날짜 생성
+      function getTodayDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return {
+          iso: `${y}-${m}-${d}`,      // <input type="date"> 기본값용 (예: 2026-12-22)
+          kr: `${y}년 ${m}월 ${d}일`   // 기준일 · 최하단 문구 출력용 (예: 2026년 12월 22일)
+        };
+      }
+
+      // YYYY-MM-DD 입력값을 "YYYY년 MM월 DD일"로 변환 (비어 있으면 오늘 날짜)
+      function formatKoreanDate(dateStr) {
+        const val = String(dateStr || '').trim();
+        if (!val) return getTodayDate().kr;
         const match = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!match) return val;
         return `${match[1]}년 ${match[2]}월 ${match[3]}일`;
@@ -1136,7 +1148,7 @@
         const pts = escapeHtml(formatPoints(inputs.points.value));
         const showFounded = inputs.showFoundedDate.checked && inputs.foundedDate.value.trim() !== '';
         const foundedStr = escapeHtml(formatKoreanDate(inputs.foundedDate.value));
-        const baseStr = escapeHtml(formatKoreanDate(inputs.baseDate.value) || '2026년 12월 21일');
+        const baseStr = escapeHtml(formatKoreanDate(inputs.baseDate.value));
         const headMod = escapeHtml(stripAt(inputs.headMod.value) || '공석');
         const subMod = escapeHtml(stripAt(inputs.subMod.value) || '없음');
 
@@ -1441,7 +1453,7 @@
         inputs.showPointsInStub.checked = true;
         inputs.showFoundedDate.checked = true;
         inputs.foundedDate.value = '2026-12-01';
-        inputs.baseDate.value = '2026-12-21';
+        inputs.baseDate.value = getTodayDate().iso;
         inputs.headMod.value = '위키주딱';
         inputs.subMod.value = '파딱1, 파딱2 등 총 3명';
 
@@ -1471,7 +1483,7 @@
         inputs.subscribers.value = '';
         inputs.points.value = '';
         inputs.foundedDate.value = '';
-        inputs.baseDate.value = '2026-12-21';
+        inputs.baseDate.value = getTodayDate().iso;
         inputs.headMod.value = '';
         inputs.subMod.value = '';
         inputs.introText.value = '';
@@ -1600,6 +1612,7 @@
       });
 
       // 초기 실행
+      inputs.baseDate.value = getTodayDate().iso;
       fillSampleData();
       applyModeUI();
       applyThemeUI();
