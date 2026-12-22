@@ -661,12 +661,15 @@
             <select id="channelTheme">
               <option value="게임">게임</option>
               <option value="서브컬쳐">서브컬쳐</option>
-              <option value="IT·AI">IT·AI</option>
+              <option value="취미">취미</option>
+              <option value="학문">학문</option>
               <option value="스포츠">스포츠</option>
-              <option value="정치·시사·사회">정치·시사·사회</option>
-              <option value="문화·취미">문화·취미</option>
-              <option value="지역·국가">지역·국가</option>
-              <option value="기타">기타</option>
+              <option value="정치사회">정치사회</option>
+              <option value="문화">문화</option>
+              <option value="정보">정보</option>
+              <option value="성인">성인</option>
+              <option value="미분류">미분류</option>
+              <option value="비활성화">비활성화</option>
             </select>
           </div>
 
@@ -1450,7 +1453,7 @@
         inputs.showIcon.checked = true;
         inputs.channelName.value = '채널 위키';
         inputs.channelUrl.value = 'channelwiki';
-        inputs.channelTheme.value = '기타';
+        inputs.channelTheme.value = '정보';
         inputs.channelSubtheme.value = '아카이브 · 정보';
         inputs.channelType.value = state.mode === 'stub' ? '개인 채널' : '공개 채널';
         inputs.channelStatus.value = '활성';
@@ -1466,7 +1469,7 @@
         inputs.introText.value = '아카라이브에 존재하는 크고 작은 채널들을 보기 편하게 기록하고 소개하는 아카이브 채널입니다.\n관심 있는 분야의 숨은 채널을 찾거나 우리 채널을 알리고 싶을 때 편하게 이용할 수 있습니다.';
         inputs.showMoodTags.checked = true;
         inputs.moodTags.value = '정보위주, 아카이브, 뉴비환영';
-        inputs.majorTabs.value = '게임, 서브컬쳐, IT·AI, 스포츠, 정치·시사·사회, 문화·취미, 지역·국가, 기타';
+        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 학문, 스포츠, 정치사회, 문화, 정보, 성인, 미분류, 비활성화';
         inputs.bestCut.value = '5추천 / 조회 제한 없음';
         inputs.coreRules.value = '깡계 위키 작성·야짤·정치 얘기 1달 차단, 분탕·분쟁 유도 1일 차단(경고성).';
         inputs.showExtraSection.checked = true;
