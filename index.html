@@ -276,6 +276,13 @@
       grid-column: 1 / -1;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     label {
       font-size: 12px;
       font-weight: 600;
@@ -284,6 +291,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+    }
+
+    .input-badge {
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .hint {
@@ -577,6 +590,10 @@
         grid-template-columns: 1fr;
       }
 
+      .segmented {
+        flex-wrap: wrap;
+      }
+
       .segmented button {
         padding: 6px 9px;
         font-size: 11px;
@@ -602,6 +619,7 @@
         <div class="segmented" role="group" aria-label="양식 모드 전환">
           <button type="button" id="btnModeStandard" class="active">정식 문서 (공개·준 공개·직영)</button>
           <button type="button" id="btnModeStub">토막글 (개인 채널)</button>
+          <button type="button" id="btnModeInactive">비활성화 채널</button>
         </div>
 
         <!-- 2. 생성 HTML 테마 전환 -->
@@ -668,10 +686,8 @@
               <option value="문화">문화</option>
               <option value="정보">정보</option>
               <option value="성인">성인</option>
-              <option value="개인">개인</option>
               <option value="직영">직영</option>
               <option value="미분류">미분류</option>
-              <option value="비활성화">비활성화</option>
             </select>
           </div>
 
@@ -699,33 +715,42 @@
               <option value="관리 공석">관리 공석 (주황)</option>
               <option value="폐쇄">폐쇄 (빨강)</option>
               <option value="대피소">대피소 (파랑)</option>
+              <option value="비활성화">비활성화 (회색)</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label for="subscribers">구독자 수</label>
-            <input type="text" id="subscribers" placeholder="예: 약 1,250명 또는 1250" />
+          <div class="form-group" id="subscribersGroup">
+            <label for="subscribers">
+              <span>구독자 수</span>
+              <span class="input-badge">숫자만 입력</span>
+            </label>
+            <input type="text" id="subscribers" inputmode="numeric" placeholder="숫자만 입력 (예: 1250)" />
+            <span class="hint">자동으로 1,250명 형식으로 변환돼요.</span>
           </div>
 
           <div class="form-group">
-            <label for="points">
-              <span>보유 포인트</span>
-              <span class="checkbox-row mode-hidden" id="stubPointsToggleWrap">
+            <div class="label-row">
+              <label for="points" style="justify-content:flex-start;">
+                <span>보유 포인트</span>
+                <span class="input-badge">숫자만 입력</span>
+              </label>
+              <label class="checkbox-row mode-hidden" id="stubPointsToggleWrap">
                 <input type="checkbox" id="showPointsInStub" checked />
                 <span>표시</span>
-              </span>
-            </label>
-            <input type="text" id="points" placeholder="예: 12,340P 또는 12340" />
+              </label>
+            </div>
+            <input type="text" id="points" inputmode="numeric" placeholder="숫자만 입력 (예: 12340)" />
+            <span class="hint">자동으로 12,340P 형식으로 변환돼요.</span>
           </div>
 
           <div class="form-group" id="foundedDateGroup">
-            <label for="foundedDate">
-              <span>개설일 (선택)</span>
-              <span class="checkbox-row">
+            <div class="label-row">
+              <label for="foundedDate" style="justify-content:flex-start;">개설일 (선택)</label>
+              <label class="checkbox-row">
                 <input type="checkbox" id="showFoundedDate" checked />
                 <span>표시</span>
-              </span>
-            </label>
+              </label>
+            </div>
             <input type="date" id="foundedDate" />
             <span class="hint">비워두거나 체크 해제 시 항목이 자동 숨김돼요.</span>
           </div>
@@ -758,8 +783,8 @@
             <span>2. 채널 소개</span>
           </div>
           <label class="checkbox-row">
-            <input type="checkbox" id="showMoodTags" checked />
-            <span>분위기 태그 포함</span>
+            <input type="checkbox" id="showMoodTags" />
+            <span>분위기 태그 포함 (선택)</span>
           </label>
         </div>
 
@@ -769,10 +794,10 @@
             <textarea id="introText" placeholder="채널 상단 한 줄 소개 또는 3~5줄 설명을 담백하게 작성하세요."></textarea>
           </div>
 
-          <div class="form-group full" id="moodTagsGroup">
-            <label for="moodTags">분위기 태그 (쉼표로 구분)</label>
+          <div class="form-group full mode-hidden" id="moodTagsGroup">
+            <label for="moodTags">분위기 태그 (선택 · 쉼표로 구분)</label>
             <input type="text" id="moodTags" placeholder="예: 정보위주, 질문많음, 창작활성" />
-            <span class="hint"># 기호는 자동으로 붙으며 개수 제한 없이 배지로 생성돼요.</span>
+            <span class="hint">비워두거나 체크 해제 시 태그 영역이 자동 생략돼요. (# 기호 자동 부착)</span>
           </div>
         </div>
       </div>
@@ -836,12 +861,12 @@
         </div>
       </div>
 
-      <!-- 토막글 전용 섹션 -->
+      <!-- 토막글 & 비활성화 채널 공통 섹션 -->
       <div class="section-card stub-only mode-hidden">
         <div class="section-title">
           <div class="section-title-left">
             <span class="section-bar" style="background-color:#64748b;"></span>
-            <span>채널 요약 &amp; 메모 (토막글 전용)</span>
+            <span id="stubSectionTitleText">채널 요약 &amp; 메모 (토막글 전용)</span>
           </div>
           <label class="checkbox-row">
             <input type="checkbox" id="showStubMemo" checked />
@@ -922,7 +947,7 @@
 
       // --- 상태 관리 ---
       const state = {
-        mode: 'standard', // 'standard' | 'stub'
+        mode: 'standard', // 'standard' | 'stub' | 'inactive'
         theme: 'dark',    // 'dark' | 'light'
         view: 'preview',  // 'preview' | 'code'
         simBg: 'dark'     // 'dark' | 'light'
@@ -1005,7 +1030,8 @@
             '저화력·정전': { bg: '#713f12', text: '#fef08a', border: '#facc15' },
             '관리 공석': { bg: '#7c2d12', text: '#fed7aa', border: '#fb923c' },
             '폐쇄': { bg: '#7f1d1d', text: '#fecaca', border: '#f87171' },
-            '대피소': { bg: '#1e3a8a', text: '#bfdbfe', border: '#60a5fa' }
+            '대피소': { bg: '#1e3a8a', text: '#bfdbfe', border: '#60a5fa' },
+            '비활성화': { bg: '#334155', text: '#cbd5e1', border: '#64748b' }
           }
         },
         light: {
@@ -1049,7 +1075,8 @@
             '저화력·정전': { bg: '#fef9c3', text: '#a16207', border: '#eab308' },
             '관리 공석': { bg: '#ffedd5', text: '#c2410c', border: '#f97316' },
             '폐쇄': { bg: '#fee2e2', text: '#b91c1c', border: '#ef4444' },
-            '대피소': { bg: '#dbeafe', text: '#1d4ed8', border: '#3b82f6' }
+            '대피소': { bg: '#dbeafe', text: '#1d4ed8', border: '#3b82f6' },
+            '비활성화': { bg: '#e2e8f0', text: '#475569', border: '#94a3b8' }
           }
         }
       };
@@ -1087,8 +1114,8 @@
         const m = String(now.getMonth() + 1).padStart(2, '0');
         const d = String(now.getDate()).padStart(2, '0');
         return {
-          iso: `${y}-${m}-${d}`,      // <input type="date"> 기본값용 (예: 2026-12-23)
-          kr: `${y}년 ${m}월 ${d}일`   // 기준일 · 최하단 문구 출력용 (예: 2026년 12월 23일)
+          iso: `${y}-${m}-${d}`,      // <input type="date"> 기본값용 (예: 2026-12-24)
+          kr: `${y}년 ${m}월 ${d}일`   // 기준일 · 최하단 문구 출력용 (예: 2026년 12월 24일)
         };
       }
 
@@ -1114,18 +1141,21 @@
           .filter(Boolean);
       }
 
-      // 순수 숫자만 넣었을 때 단위 보정
+      // 구독자 수: '약' 제거, 숫자(쉼표 허용)만 넣었을 때 천 단위 쉼표 + '명' 자동 변환
       function formatSubscribers(raw) {
-        const val = String(raw || '').trim();
+        const val = String(raw || '').trim().replace(/^약\s*/g, '');
         if (!val) return '미기재';
-        if (/^\d+$/.test(val)) return `약 ${Number(val).toLocaleString('ko-KR')}명`;
+        const numOnly = val.replace(/,/g, '');
+        if (/^\d+$/.test(numOnly)) return `${Number(numOnly).toLocaleString('ko-KR')}명`;
         return val;
       }
 
+      // 보유 포인트: 숫자(쉼표 허용)만 넣었을 때 천 단위 쉼표 + 'P' 자동 변환
       function formatPoints(raw) {
         const val = String(raw || '').trim();
         if (!val) return '미기재';
-        if (/^\d+$/.test(val)) return `${Number(val).toLocaleString('ko-KR')}P`;
+        const numOnly = val.replace(/,/g, '');
+        if (/^\d+$/.test(numOnly)) return `${Number(numOnly).toLocaleString('ko-KR')}P`;
         return val;
       }
 
@@ -1138,6 +1168,8 @@
       function generateHtml() {
         const p = PALETTES[state.theme];
         const isStub = state.mode === 'stub';
+        const isInactive = state.mode === 'inactive';
+        const isCompact = isStub || isInactive;
 
         const name = escapeHtml(inputs.channelName.value.trim() || '채널명 입력');
         const rawNormalizedUrl = normalizeArcaUrl(inputs.channelUrl.value);
@@ -1163,8 +1195,10 @@
         const headMod = escapeHtml(stripAt(inputs.headMod.value) || '공석');
         const subMod = escapeHtml(stripAt(inputs.subMod.value) || '없음');
 
-        const badgeLabel = isStub ? 'CHANNEL WIKI &middot; 토막글' : 'CHANNEL WIKI';
-        const headerTopColor = isStub ? p.barMuted : p.headerTop;
+        const badgeLabel = isInactive
+          ? 'CHANNEL WIKI &middot; 비활성화'
+          : (isStub ? 'CHANNEL WIKI &middot; 토막글' : 'CHANNEL WIKI');
+        const headerTopColor = isCompact ? p.barMuted : p.headerTop;
         const headerSub = subthemeRaw ? `${themeName} &middot; ${escapeHtml(subthemeRaw)}` : themeName;
 
         // 인포박스 행 헬퍼
@@ -1176,17 +1210,19 @@
       </div>`;
         };
 
-        // --- 토막글 모드 ---
-        if (isStub) {
+        // --- 토막글 & 비활성화 채널 공통 컴팩트 모드 ---
+        if (isCompact) {
           const iconBlock = inputs.showIcon.checked
             ? `<div style="width:56px;height:56px;flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-color:${p.iconBg};border:1px dashed ${p.iconBorder};border-radius:10px;color:${p.sub};font-size:9px;text-align:center;line-height:1.25;padding:3px;">[아이콘<br>삽입]</div>`
             : '';
 
           const rows = [
             { label: '채널 주소', val: channelUrlHtml },
-            { label: '탭 분류', val: themeDisplay },
-            { label: '구독자 수', val: subs }
+            { label: '탭 분류', val: themeDisplay }
           ];
+          if (!isInactive) {
+            rows.push({ label: '구독자 수', val: subs });
+          }
           if (inputs.showPointsInStub.checked) {
             rows.push({ label: '보유 포인트', val: pts });
           }
@@ -1200,7 +1236,10 @@
             .map((r, i) => makeRow(r.label, r.val, i === rows.length - 1, '70px'))
             .join('\n      ');
 
-          const summaryHtml = escapeWithBr(inputs.stubSummary.value.trim() || '다루는 주제와 채널 특징을 1~3줄 내외로 간단히 작성.');
+          const defaultSummary = isInactive
+            ? '비활성화 전 다루던 주제나 확인된 특징을 1~3줄 내외로 간단히 작성.'
+            : '다루는 주제와 채널 특징을 1~3줄 내외로 간단히 작성.';
+          const summaryHtml = escapeWithBr(inputs.stubSummary.value.trim() || defaultSummary);
           const memoRaw = inputs.stubMemo.value.trim();
           const memoBlock = inputs.showStubMemo.checked && memoRaw
             ? `\n  <!-- 메모 (선택) -->
@@ -1208,6 +1247,13 @@
     <strong style="color:${p.title};">메모:</strong> ${escapeWithBr(memoRaw)}
   </div>`
             : '';
+
+          const footerComment = isInactive ? '하단 비활성화 안내' : '하단 토막글 안내';
+          const footerHtml = isInactive
+            ? `<strong style="color:${p.title};">비활성화 채널</strong> 기록입니다. (${baseStr} 기준)<br>
+    재활성화 &middot; 오류 수정 &middot; 완장 닉네임 비공개 요청은 <strong style="color:${p.accent};">댓글</strong>로 남겨주세요.`
+            : `구독자 60명 미만 <strong style="color:${p.title};">개인 채널 토막글</strong>입니다. (${baseStr} 기준)<br>
+    60명 이상 도달 시 준 공개·공개 양식으로 승격 &middot; 수정/비공개 요청은 <strong style="color:${p.accent};">댓글</strong>로 남겨주세요.`;
 
           return `<div style="width:100%;max-width:100%;box-sizing:border-box;margin:8px 0;padding:10px 8px 12px;background-color:${p.outerBg};border:1px solid ${p.outerBorder};border-radius:12px;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:${p.text};line-height:1.5;word-break:keep-all;overflow-wrap:break-word;">
   <!-- 상단 컴팩트 헤더 -->
@@ -1234,10 +1280,9 @@
     <div style="font-size:11px;font-weight:bold;color:${p.accent};margin-bottom:3px;">채널 요약</div>
     ${summaryHtml}
   </div>${memoBlock}
-  <!-- 하단 토막글 안내 -->
+  <!-- ${footerComment} -->
   <div style="width:100%;box-sizing:border-box;background-color:${p.footerBg};border:1px solid ${p.footerBorder};border-radius:8px;padding:7px 9px;text-align:center;font-size:10px;color:${p.sub};line-height:1.5;">
-    구독자 60명 미만 <strong style="color:${p.title};">개인 채널 토막글</strong>입니다. (${baseStr} 기준)<br>
-    60명 이상 도달 시 준 공개·공개 양식으로 승격 &middot; 수정/비공개 요청은 <strong style="color:${p.accent};">제보·수정요청 탭</strong>으로 남겨주세요.
+    ${footerHtml}
   </div>
 </div>`;
         }
@@ -1267,7 +1312,7 @@
           .map((r, i) => makeRow(r.label, r.val, i === infoRows.length - 1, '78px'))
           .join('\n      ');
 
-        // 채널 소개 & 분위기 태그
+        // 채널 소개 & 분위기 태그 (선택)
         const introHtml = escapeWithBr(inputs.introText.value.trim() || '채널에서 주로 다루는 주제와 특징을 작성하세요.');
         const moodList = splitComma(inputs.moodTags.value);
         const moodBlock = inputs.showMoodTags.checked && moodList.length > 0
@@ -1377,7 +1422,7 @@
   <!-- 하단 기준일 및 수정/삭제 요청 안내 -->
   <div style="width:100%;box-sizing:border-box;background-color:${p.footerBg};border:1px solid ${p.footerBorder};border-radius:8px;padding:8px 10px;text-align:center;font-size:10px;color:${p.sub};line-height:1.5;">
     본 문서는 <strong style="color:${p.title};">${baseStr}</strong> 기준으로 작성된 비공식 기록입니다.<br>
-    정보 변동 &middot; 오류 수정 &middot; 완장 닉네임 비공개 요청은 <strong style="color:${p.accent};">제보·수정요청 탭</strong>으로 남겨주세요.
+    정보 변동 &middot; 오류 수정 &middot; 완장 닉네임 비공개 요청은 <strong style="color:${p.accent};">댓글</strong>로 남겨주세요.
   </div>
 </div>`;
       }
@@ -1396,22 +1441,40 @@
       }
 
       function applyModeUI() {
+        const isStandard = state.mode === 'standard';
         const isStub = state.mode === 'stub';
-        el('btnModeStandard').classList.toggle('active', !isStub);
+        const isInactive = state.mode === 'inactive';
+        const isCompact = isStub || isInactive;
+
+        el('btnModeStandard').classList.toggle('active', isStandard);
         el('btnModeStub').classList.toggle('active', isStub);
+        el('btnModeInactive').classList.toggle('active', isInactive);
 
         document.querySelectorAll('.standard-only').forEach((node) => {
-          node.classList.toggle('mode-hidden', isStub);
+          node.classList.toggle('mode-hidden', !isStandard);
         });
         document.querySelectorAll('.stub-only').forEach((node) => {
-          node.classList.toggle('mode-hidden', !isStub);
+          node.classList.toggle('mode-hidden', !isCompact);
         });
 
-        el('subModGroup').classList.toggle('mode-hidden', isStub);
-        el('stubPointsToggleWrap').classList.toggle('mode-hidden', !isStub);
-        el('typeHint').textContent = isStub
-          ? "토막글 기본 추천은 '개인 채널'이며, 필요시 자유롭게 변경할 수 있어요."
-          : '공개(100명 초과) · 준 공개(60~100명) · 개인(60명 미만) · 아카 직영';
+        el('subModGroup').classList.toggle('mode-hidden', isCompact);
+        el('stubPointsToggleWrap').classList.toggle('mode-hidden', !isCompact);
+        el('subscribersGroup').classList.toggle('mode-hidden', isInactive);
+
+        el('stubSectionTitleText').textContent = isInactive
+          ? '채널 요약 & 메모 (비활성화 채널 전용)'
+          : '채널 요약 & 메모 (토막글 전용)';
+        el('stubSummary').placeholder = isInactive
+          ? '비활성화 전 다루던 주제나 확인된 특징을 1~3줄 내외로 간단히 작성하세요.'
+          : '다루는 주제와 채널 특징을 1~3줄 내외로 간단히 작성하세요.';
+
+        if (isInactive) {
+          el('typeHint').textContent = '비활성화 채널은 구독자 수(0명) 항목이 출력에서 자동 제외돼요.';
+        } else if (isStub) {
+          el('typeHint').textContent = "토막글 기본 추천은 '개인 채널'이며, 필요시 자유롭게 변경할 수 있어요.";
+        } else {
+          el('typeHint').textContent = '공개(100명 초과) · 준 공개(60~100명) · 개인(60명 미만) · 아카 직영';
+        }
 
         render();
       }
@@ -1457,10 +1520,10 @@
         inputs.channelUrl.value = 'channelwiki';
         inputs.channelTheme.value = '정보';
         inputs.channelSubtheme.value = '아카이브 · 정보';
-        inputs.channelType.value = state.mode === 'stub' ? '개인 채널' : '공개 채널';
-        inputs.channelStatus.value = '활성';
-        inputs.subscribers.value = '약 320명';
-        inputs.points.value = '15,400P';
+        inputs.channelType.value = state.mode === 'standard' ? '공개 채널' : '개인 채널';
+        inputs.channelStatus.value = state.mode === 'inactive' ? '비활성화' : '활성';
+        inputs.subscribers.value = '320';
+        inputs.points.value = '15400';
         inputs.showPointsInStub.checked = true;
         inputs.showFoundedDate.checked = true;
         inputs.foundedDate.value = '2026-12-01';
@@ -1469,9 +1532,9 @@
         inputs.subMod.value = '파딱1, 파딱2 등 총 3명';
 
         inputs.introText.value = '아카라이브에 존재하는 크고 작은 채널들을 보기 편하게 기록하고 소개하는 아카이브 채널입니다.\n관심 있는 분야의 숨은 채널을 찾거나 우리 채널을 알리고 싶을 때 편하게 이용할 수 있습니다.';
-        inputs.showMoodTags.checked = true;
+        inputs.showMoodTags.checked = false;
         inputs.moodTags.value = '정보위주, 아카이브, 뉴비환영';
-        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 학문, 스포츠, 정치사회, 문화, 정보, 성인, 개인, 직영, 미분류, 비활성화';
+        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 학문, 스포츠, 정치사회, 문화, 정보, 성인, 직영, 미분류';
         inputs.bestCut.value = '5추천 / 조회 제한 없음';
         inputs.coreRules.value = '깡계 위키 작성·야짤·정치 얘기 1달 차단, 분탕·분쟁 유도 1일 차단(경고성).';
         inputs.showExtraSection.checked = true;
@@ -1479,9 +1542,13 @@
         inputs.extraGuides.value = '채널 이용 규정, 게시글 작성 규정 안내, 제보·수정요청 탭 상시 운영';
         inputs.extraRelated.value = '아카라이브 공지 채널 (arca.live/b/breaking)';
 
-        inputs.stubSummary.value = '특정 소규모 주제를 다루는 아카라이브 채널입니다.\n정보 공유와 질문 위주로 조용하게 운영 중입니다.';
+        inputs.stubSummary.value = state.mode === 'inactive'
+          ? '현재 비활성화(구독자 0명) 상태로 남아 있는 아카라이브 채널입니다.\n과거 다루던 주제나 확인된 특징을 간단히 기록하세요.'
+          : '특정 소규모 주제를 다루는 아카라이브 채널입니다.\n정보 공유와 질문 위주로 조용하게 운영 중입니다.';
         inputs.showStubMemo.checked = true;
-        inputs.stubMemo.value = '구독자 60명 이상 도달 시 정식 문서 양식으로 승격 예정.';
+        inputs.stubMemo.value = state.mode === 'inactive'
+          ? '비활성화 전 주제·연관 채널 등 짧은 참고 사항.'
+          : '구독자 60명 이상 도달 시 정식 문서 양식으로 승격 예정.';
 
         render();
       }
@@ -1498,6 +1565,7 @@
         inputs.headMod.value = '';
         inputs.subMod.value = '';
         inputs.introText.value = '';
+        inputs.showMoodTags.checked = false;
         inputs.moodTags.value = '';
         inputs.majorTabs.value = '';
         inputs.bestCut.value = '';
@@ -1549,7 +1617,9 @@
         const html = el('codeOutput').value;
         const rawName = inputs.channelName.value.trim() || '채널위키';
         const safeName = rawName.replace(/[\\/:*?"<>|]/g, '_');
-        const suffix = state.mode === 'stub' ? '_토막글' : '_정식문서';
+        const suffix = state.mode === 'inactive'
+          ? '_비활성화'
+          : (state.mode === 'stub' ? '_토막글' : '_정식문서');
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1569,12 +1639,20 @@
       });
 
       el('btnModeStandard').addEventListener('click', () => {
+        if (inputs.channelStatus.value === '비활성화') inputs.channelStatus.value = '활성';
         state.mode = 'standard';
         applyModeUI();
       });
 
       el('btnModeStub').addEventListener('click', () => {
+        if (inputs.channelStatus.value === '비활성화') inputs.channelStatus.value = '활성';
         state.mode = 'stub';
+        applyModeUI();
+      });
+
+      el('btnModeInactive').addEventListener('click', () => {
+        inputs.channelStatus.value = '비활성화';
+        state.mode = 'inactive';
         applyModeUI();
       });
 
