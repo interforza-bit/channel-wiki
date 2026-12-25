@@ -971,8 +971,8 @@
     (function () {
       'use strict';
 
-      // 개인 채널 기본 프사 이미지 주소 (수정 불필요)
-      const PERSONAL_ICON_URL = 'https://ac.arca.live/20261225sac/a8e1ea7d4d34303d4d2fdcde42c18d21543d8a8b341a4557986fc8029430ce0a.png?expires=1798213697&key=hYm1m20eTgIp4oxiooHTlQ';
+      // 개인 채널 기본 프사 영구 주소 (깃허브 Pages)
+      const PERSONAL_ICON_URL = 'https://interforza-bit.github.io/channel-wiki/personal_icon.png';
 
       // 상태 관리
       const state = {
@@ -1243,7 +1243,7 @@
           const iconBlock = !inputs.showIcon.checked
             ? ''
             : (usePersonalDefaultIcon
-              ? `<div style="width:56px;height:56px;flex-shrink:0;box-sizing:border-box;border-radius:50%;overflow:hidden;border:1px solid ${p.iconBorder};background-color:#595959;"><img src="${personalIconSrc}" alt="개인 채널 기본 아이콘" width="56" height="56" style="display:block;width:56px;height:56px;max-width:56px;border-radius:50%;object-fit:cover;margin:0;border:0;" /></div>`
+              ? `<div style="width:56px;height:56px;flex-shrink:0;box-sizing:border-box;border-radius:50%;border:1px solid ${p.iconBorder};background-color:#595959;"><img style="max-width:56px;border-radius:50%;border:0px;width:56px;height:56px;" src="${personalIconSrc}"></div>`
               : `<div style="width:56px;height:56px;flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-color:${p.iconBg};border:1px dashed ${p.iconBorder};border-radius:10px;color:${p.sub};font-size:9px;text-align:center;line-height:1.25;padding:3px;">[아이콘<br>삽입]</div>`);
 
           const rows = [
@@ -1320,7 +1320,7 @@
         const iconBlock = !inputs.showIcon.checked
           ? ''
           : (usePersonalDefaultIcon
-            ? `\n    <div style="width:76px;height:76px;margin:0 auto 8px auto;box-sizing:border-box;border-radius:50%;overflow:hidden;border:1px solid ${p.iconBorder};background-color:#595959;"><img src="${personalIconSrc}" alt="개인 채널 기본 아이콘" width="76" height="76" style="display:block;width:76px;height:76px;max-width:76px;border-radius:50%;object-fit:cover;margin:0;border:0;" /></div>`
+            ? `\n    <div style="width:76px;height:76px;margin:0 auto 8px auto;box-sizing:border-box;border-radius:50%;border:1px solid ${p.iconBorder};background-color:#595959;"><img style="max-width:76px;border-radius:50%;border:0px;width:76px;height:76px;" src="${personalIconSrc}"></div>`
             : `\n    <div style="width:76px;height:76px;margin:0 auto 8px auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-color:${p.iconBg};border:1px dashed ${p.iconBorder};border-radius:14px;color:${p.sub};font-size:10px;line-height:1.3;padding:4px;">[채널 아이콘<br>삽입]</div>`);
 
         const infoRows = [
