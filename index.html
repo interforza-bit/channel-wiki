@@ -330,6 +330,15 @@
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
     }
 
+    select:disabled,
+    input:disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+      background-color: #161d28;
+      color: var(--text-sub);
+      border-style: dashed;
+    }
+
     textarea {
       min-height: 76px;
       resize: vertical;
@@ -674,7 +683,7 @@
             <span class="hint">슬러그만 쳐도 https://arca.live/b/주소 하이퍼링크로 자동 생성돼요.</span>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" id="channelThemeGroup">
             <label for="channelTheme">테마 (탭 분류)</label>
             <select id="channelTheme">
               <option value="게임">게임</option>
@@ -684,6 +693,7 @@
               <option value="스포츠">스포츠</option>
               <option value="정치사회">정치사회</option>
               <option value="문화">문화</option>
+              <option value="IT/AI">IT/AI</option>
               <option value="정보">정보</option>
               <option value="성인">성인</option>
               <option value="직영">직영</option>
@@ -947,10 +957,11 @@
 
       // --- 상태 관리 ---
       const state = {
-        mode: 'standard', // 'standard' | 'stub' | 'inactive'
-        theme: 'dark',    // 'dark' | 'light'
-        view: 'preview',  // 'preview' | 'code'
-        simBg: 'dark'     // 'dark' | 'light'
+        mode: 'standard',           // 'standard' | 'stub' | 'inactive'
+        theme: 'dark',              // 'dark' | 'light'
+        view: 'preview',            // 'preview' | 'code'
+        simBg: 'dark',              // 'dark' | 'light'
+        lastNonStubType: '공개 채널'
       };
 
       // --- DOM 참조 ---
@@ -1114,8 +1125,8 @@
         const m = String(now.getMonth() + 1).padStart(2, '0');
         const d = String(now.getDate()).padStart(2, '0');
         return {
-          iso: `${y}-${m}-${d}`,      // <input type="date"> 기본값용 (예: 2026-12-24)
-          kr: `${y}년 ${m}월 ${d}일`   // 기준일 · 최하단 문구 출력용 (예: 2026년 12월 24일)
+          iso: `${y}-${m}-${d}`,      // <input type="date"> 기본값용 (예: 2026-12-25)
+          kr: `${y}년 ${m}월 ${d}일`   // 기준일 · 최하단 문구 출력용 (예: 2026년 12월 25일)
         };
       }
 
@@ -1178,11 +1189,11 @@
           ? `<span style="color:${p.accentStrong};"><a href="${escapedUrl}" style="color:${p.accentStrong};">${escapedUrl}</a></span>`
           : `<span style="color:${p.accentStrong};">https://arca.live/b/주소입력</span>`;
 
-        const themeName = escapeHtml(inputs.channelTheme.value);
+        const themeName = escapeHtml(isStub ? '개인' : inputs.channelTheme.value);
         const subthemeRaw = inputs.channelSubtheme.value.trim();
         const themeDisplay = subthemeRaw ? `${themeName} / ${escapeHtml(subthemeRaw)}` : themeName;
 
-        const typeVal = inputs.channelType.value;
+        const typeVal = isStub ? '개인 채널' : inputs.channelType.value;
         const typeStyle = p.types[typeVal] || p.types['공개 채널'];
         const statusVal = inputs.channelStatus.value;
         const statusStyle = p.statuses[statusVal] || p.statuses['활성'];
@@ -1457,6 +1468,16 @@
           node.classList.toggle('mode-hidden', !isCompact);
         });
 
+        el('channelThemeGroup').classList.toggle('mode-hidden', isStub);
+        inputs.channelType.disabled = isStub;
+        if (isStub) {
+          inputs.channelType.value = '개인 채널';
+        }
+
+        inputs.channelSubtheme.placeholder = isStub
+          ? "예: 일상 · 잡담 (비우면 '개인'만 표시)"
+          : '예: 아카이브 · 정보 (비우면 테마만 표시)';
+
         el('subModGroup').classList.toggle('mode-hidden', isCompact);
         el('stubPointsToggleWrap').classList.toggle('mode-hidden', !isCompact);
         el('subscribersGroup').classList.toggle('mode-hidden', isInactive);
@@ -1471,7 +1492,7 @@
         if (isInactive) {
           el('typeHint').textContent = '비활성화 채널은 구독자 수(0명) 항목이 출력에서 자동 제외돼요.';
         } else if (isStub) {
-          el('typeHint').textContent = "토막글 기본 추천은 '개인 채널'이며, 필요시 자유롭게 변경할 수 있어요.";
+          el('typeHint').textContent = "토막글 양식은 '개인 채널'로 고정돼요.";
         } else {
           el('typeHint').textContent = '공개(100명 초과) · 준 공개(60~100명) · 개인(60명 미만) · 아카 직영';
         }
@@ -1520,7 +1541,15 @@
         inputs.channelUrl.value = 'channelwiki';
         inputs.channelTheme.value = '정보';
         inputs.channelSubtheme.value = '아카이브 · 정보';
-        inputs.channelType.value = state.mode === 'standard' ? '공개 채널' : '개인 채널';
+        if (state.mode === 'stub') {
+          inputs.channelType.value = '개인 채널';
+        } else if (state.mode === 'standard') {
+          inputs.channelType.value = '공개 채널';
+          state.lastNonStubType = '공개 채널';
+        } else {
+          inputs.channelType.value = '개인 채널';
+          state.lastNonStubType = '개인 채널';
+        }
         inputs.channelStatus.value = state.mode === 'inactive' ? '비활성화' : '활성';
         inputs.subscribers.value = '320';
         inputs.points.value = '15400';
@@ -1534,7 +1563,7 @@
         inputs.introText.value = '아카라이브에 존재하는 크고 작은 채널들을 보기 편하게 기록하고 소개하는 아카이브 채널입니다.\n관심 있는 분야의 숨은 채널을 찾거나 우리 채널을 알리고 싶을 때 편하게 이용할 수 있습니다.';
         inputs.showMoodTags.checked = false;
         inputs.moodTags.value = '정보위주, 아카이브, 뉴비환영';
-        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 학문, 스포츠, 정치사회, 문화, 정보, 성인, 직영, 미분류';
+        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 학문, 스포츠, 정치사회, 문화, IT/AI, 정보, 성인, 직영, 미분류';
         inputs.bestCut.value = '5추천 / 조회 제한 없음';
         inputs.coreRules.value = '깡계 위키 작성·야짤·정치 얘기 1달 차단, 분탕·분쟁 유도 1일 차단(경고성).';
         inputs.showExtraSection.checked = true;
@@ -1638,19 +1667,34 @@
         node.addEventListener('change', render);
       });
 
+      inputs.channelType.addEventListener('change', () => {
+        if (state.mode !== 'stub') {
+          state.lastNonStubType = inputs.channelType.value;
+        }
+      });
+
       el('btnModeStandard').addEventListener('click', () => {
+        if (state.mode === 'stub') {
+          inputs.channelType.value = state.lastNonStubType || '공개 채널';
+        }
         if (inputs.channelStatus.value === '비활성화') inputs.channelStatus.value = '활성';
         state.mode = 'standard';
         applyModeUI();
       });
 
       el('btnModeStub').addEventListener('click', () => {
+        if (state.mode !== 'stub') {
+          state.lastNonStubType = inputs.channelType.value;
+        }
         if (inputs.channelStatus.value === '비활성화') inputs.channelStatus.value = '활성';
         state.mode = 'stub';
         applyModeUI();
       });
 
       el('btnModeInactive').addEventListener('click', () => {
+        if (state.mode === 'stub') {
+          inputs.channelType.value = state.lastNonStubType || '공개 채널';
+        }
         inputs.channelStatus.value = '비활성화';
         state.mode = 'inactive';
         applyModeUI();
