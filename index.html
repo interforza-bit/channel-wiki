@@ -897,6 +897,25 @@
           </div>
         </div>
       </div>
+
+      <!-- 공통 선택: 여담 -->
+      <div class="section-card">
+        <div class="section-title">
+          <div class="section-title-left">
+            <span class="section-bar" style="background-color:#64748b;"></span>
+            <span>여담 (선택 · 공통)</span>
+          </div>
+          <span class="hint">비워두면 출력 제외</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="triviaText">여담 내용</label>
+            <textarea id="triviaText" placeholder="채널의 역사, 밈, 과거 사건, 소소한 TMI 등을 자유롭게 작성하세요. (입력하지 않으면 표시되지 않아요)"></textarea>
+            <span class="hint">줄바꿈이 그대로 반영되며, 비워두면 미리보기와 HTML 코드에서 완전히 숨겨져요.</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 우측: 실시간 미리보기 / HTML 코드 -->
@@ -995,7 +1014,8 @@
         extraRelated: el('extraRelated'),
         stubSummary: el('stubSummary'),
         showStubMemo: el('showStubMemo'),
-        stubMemo: el('stubMemo')
+        stubMemo: el('stubMemo'),
+        triviaText: el('triviaText')
       };
 
       // --- 테마 팔레트 정의 ---
@@ -1205,6 +1225,7 @@
         const baseStr = escapeHtml(formatKoreanDate(inputs.baseDate.value));
         const headMod = escapeHtml(stripAt(inputs.headMod.value) || '공석');
         const subMod = escapeHtml(stripAt(inputs.subMod.value) || '공석');
+        const triviaRaw = inputs.triviaText.value.trim();
 
         const badgeLabel = isInactive
           ? 'CHANNEL WIKI &middot; 비활성화'
@@ -1259,6 +1280,14 @@
   </div>`
             : '';
 
+          const triviaBlockCompact = triviaRaw
+            ? `\n  <!-- 여담 (선택) -->
+  <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-left:4px solid ${p.barMuted};border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:${p.text};line-height:1.55;">
+    <div style="font-size:11px;font-weight:bold;color:${p.accent};margin-bottom:3px;">여담</div>
+    ${escapeWithBr(triviaRaw)}
+  </div>`
+            : '';
+
           const footerComment = isInactive ? '하단 비활성화 안내' : '하단 토막글 안내';
           const footerHtml = isInactive
             ? `<strong style="color:${p.title};">비활성화 채널</strong> 기록입니다. (${baseStr} 기준)<br>
@@ -1290,7 +1319,7 @@
   <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-left:4px solid ${p.barMuted};border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:${p.text};line-height:1.55;">
     <div style="font-size:11px;font-weight:bold;color:${p.accent};margin-bottom:3px;">채널 요약</div>
     ${summaryHtml}
-  </div>${memoBlock}
+  </div>${memoBlock}${triviaBlockCompact}
   <!-- ${footerComment} -->
   <div style="width:100%;box-sizing:border-box;background-color:${p.footerBg};border:1px solid ${p.footerBorder};border-radius:8px;padding:7px 9px;text-align:center;font-size:10px;color:${p.sub};line-height:1.5;">
     ${footerHtml}
@@ -1381,6 +1410,20 @@
           }
         }
 
+        // 여담 (선택, 입력 없으면 표시 안 함)
+        const triviaBlockStandard = triviaRaw
+          ? `\n  <!-- 여담 (선택) -->
+  <div style="width:100%;box-sizing:border-box;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;margin-bottom:6px;padding-left:2px;">
+      <span style="display:inline-block;width:4px;height:14px;background-color:${p.barMuted};margin-right:6px;border-radius:2px;"></span>
+      <span style="font-size:14px;font-weight:bold;color:${p.title};">여담</span>
+    </div>
+    <div style="width:100%;box-sizing:border-box;background-color:${p.cardBg};border:1px solid ${p.cardBorder};border-left:4px solid ${p.barMuted};border-radius:8px;padding:9px 10px;font-size:12px;color:${p.text};line-height:1.55;">
+      ${escapeWithBr(triviaRaw)}
+    </div>
+  </div>`
+          : '';
+
         return `<div style="width:100%;max-width:100%;box-sizing:border-box;margin:8px 0;padding:12px 8px 14px;background-color:${p.outerBg};border:1px solid ${p.outerBorder};border-radius:12px;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:${p.text};line-height:1.5;word-break:keep-all;overflow-wrap:break-word;">
   <!-- 상단 헤더 -->
   <div style="width:100%;box-sizing:border-box;background-color:${p.headerBg};border:1px solid ${p.headerBorder};border-top:3px solid ${headerTopColor};border-radius:10px;padding:14px 10px 12px;margin-bottom:14px;text-align:center;">
@@ -1429,7 +1472,7 @@
         &bull; 주의 사항: ${rules}
       </div>
     </div>
-  </div>${extraSectionHtml}
+  </div>${extraSectionHtml}${triviaBlockStandard}
   <!-- 하단 기준일 및 수정/삭제 요청 안내 -->
   <div style="width:100%;box-sizing:border-box;background-color:${p.footerBg};border:1px solid ${p.footerBorder};border-radius:8px;padding:8px 10px;text-align:center;font-size:10px;color:${p.sub};line-height:1.5;">
     본 문서는 <strong style="color:${p.title};">${baseStr}</strong> 기준으로 작성된 비공식 기록입니다.<br>
@@ -1579,6 +1622,8 @@
           ? '비활성화 전 주제·연관 채널 등 짧은 참고 사항.'
           : '구독자 60명 이상 도달 시 정식 문서 양식으로 승격 예정.';
 
+        inputs.triviaText.value = '';
+
         render();
       }
 
@@ -1604,6 +1649,7 @@
         inputs.extraRelated.value = '';
         inputs.stubSummary.value = '';
         inputs.stubMemo.value = '';
+        inputs.triviaText.value = '';
         render();
         showToast('입력값을 초기화했습니다.');
       }
