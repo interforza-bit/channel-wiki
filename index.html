@@ -177,14 +177,13 @@
     }
 
     .guide-content {
-      padding: 0 14px 12px;
+      padding: 10px 14px 12px;
       border-top: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-sub);
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      padding-top: 10px;
     }
 
     .guide-step {
@@ -686,18 +685,18 @@
           <div class="form-group" id="channelThemeGroup">
             <label for="channelTheme">테마 (탭 분류)</label>
             <select id="channelTheme">
-              <option value="게임">게임</option>
-              <option value="서브컬쳐">서브컬쳐</option>
-              <option value="취미">취미</option>
-              <option value="학문">학문</option>
-              <option value="스포츠">스포츠</option>
-              <option value="정치사회">정치사회</option>
-              <option value="문화">문화</option>
-              <option value="IT/AI">IT/AI</option>
-              <option value="정보">정보</option>
-              <option value="성인">성인</option>
-              <option value="직영">직영</option>
-              <option value="미분류">미분류</option>
+              <option value="🎮게임 Game">03 🎮게임 Game</option>
+              <option value="🎀서브컬쳐 Mania">04 🎀서브컬쳐 Mania</option>
+              <option value="✨취미 Hobby">05 ✨취미 Hobby</option>
+              <option value="⚽스포츠 Sport">06 ⚽스포츠 Sport</option>
+              <option value="💹사회 Society">07 💹사회 Society</option>
+              <option value="🔎정보 Info">08 🔎정보 Info</option>
+              <option value="😳생활 Life">09 😳생활 Life</option>
+              <option value="🔞성인 Adult">10 🔞성인 Adult</option>
+              <option value="🌱개인 User">11 🌱개인 User</option>
+              <option value="⚙️직영 Arcalive">12 ⚙️직영 Arcalive</option>
+              <option value="📜미분류 Null">13 📜미분류 Null</option>
+              <option value="❌비활성화 Deactive">14 ❌비활성화 Deactive</option>
             </select>
           </div>
 
@@ -727,6 +726,7 @@
               <option value="대피소">대피소 (파랑)</option>
               <option value="비활성화">비활성화 (회색)</option>
             </select>
+            <span class="hint mode-hidden" id="statusHint">비활성화 채널 양식은 '비활성화'로 고정돼요.</span>
           </div>
 
           <div class="form-group" id="subscribersGroup">
@@ -980,7 +980,8 @@
         theme: 'dark',              // 'dark' | 'light'
         view: 'preview',            // 'preview' | 'code'
         simBg: 'dark',              // 'dark' | 'light'
-        lastNonStubType: '공개 채널'
+        lastNonStubType: '공개 채널',
+        lastNonInactiveStatus: '활성'
       };
 
       // --- DOM 참조 ---
@@ -1209,13 +1210,13 @@
           ? `<span style="color:${p.accentStrong};"><a href="${escapedUrl}" style="color:${p.accentStrong};">${escapedUrl}</a></span>`
           : `<span style="color:${p.accentStrong};">https://arca.live/b/주소입력</span>`;
 
-        const themeName = escapeHtml(isStub ? '개인' : inputs.channelTheme.value);
+        const themeName = escapeHtml(isStub ? '🌱개인 User' : inputs.channelTheme.value);
         const subthemeRaw = inputs.channelSubtheme.value.trim();
         const themeDisplay = subthemeRaw ? `${themeName} / ${escapeHtml(subthemeRaw)}` : themeName;
 
         const typeVal = isStub ? '개인 채널' : inputs.channelType.value;
         const typeStyle = p.types[typeVal] || p.types['공개 채널'];
-        const statusVal = inputs.channelStatus.value;
+        const statusVal = isInactive ? '비활성화' : inputs.channelStatus.value;
         const statusStyle = p.statuses[statusVal] || p.statuses['활성'];
 
         const subs = escapeHtml(formatSubscribers(inputs.subscribers.value));
@@ -1517,8 +1518,14 @@
           inputs.channelType.value = '개인 채널';
         }
 
+        inputs.channelStatus.disabled = isInactive;
+        if (isInactive) {
+          inputs.channelStatus.value = '비활성화';
+        }
+        el('statusHint').classList.toggle('mode-hidden', !isInactive);
+
         inputs.channelSubtheme.placeholder = isStub
-          ? "예: 일상 · 잡담 (비우면 '개인'만 표시)"
+          ? "예: 일상 · 잡담 (비우면 '🌱개인 User'만 표시)"
           : '예: 아카이브 · 정보 (비우면 테마만 표시)';
 
         el('subModGroup').classList.toggle('mode-hidden', isCompact);
@@ -1582,7 +1589,7 @@
         inputs.showIcon.checked = true;
         inputs.channelName.value = '채널 위키';
         inputs.channelUrl.value = 'channelwiki';
-        inputs.channelTheme.value = '정보';
+        inputs.channelTheme.value = '🔎정보 Info';
         inputs.channelSubtheme.value = '아카이브 · 정보';
         if (state.mode === 'stub') {
           inputs.channelType.value = '개인 채널';
@@ -1594,6 +1601,9 @@
           state.lastNonStubType = '개인 채널';
         }
         inputs.channelStatus.value = state.mode === 'inactive' ? '비활성화' : '활성';
+        if (state.mode !== 'inactive') {
+          state.lastNonInactiveStatus = inputs.channelStatus.value;
+        }
         inputs.subscribers.value = '320';
         inputs.points.value = '15400';
         inputs.showPointsInStub.checked = true;
@@ -1606,7 +1616,7 @@
         inputs.introText.value = '아카라이브에 존재하는 크고 작은 채널들을 보기 편하게 기록하고 소개하는 아카이브 채널입니다.\n관심 있는 분야의 숨은 채널을 찾거나 우리 채널을 알리고 싶을 때 편하게 이용할 수 있습니다.';
         inputs.showMoodTags.checked = false;
         inputs.moodTags.value = '정보위주, 아카이브, 뉴비환영';
-        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 학문, 스포츠, 정치사회, 문화, IT/AI, 정보, 성인, 직영, 미분류';
+        inputs.majorTabs.value = '🎮게임 Game, 🎀서브컬쳐 Mania, ✨취미 Hobby, ⚽스포츠 Sport, 💹사회 Society, 🔎정보 Info, 😳생활 Life, 🔞성인 Adult, 🌱개인 User, ⚙️직영 Arcalive, 📜미분류 Null, ❌비활성화 Deactive';
         inputs.bestCut.value = '5추천 / 조회 제한 없음';
         inputs.coreRules.value = '깡계 위키 작성·야짤·정치 얘기 1달 차단, 분탕·분쟁 유도 1일 차단(경고성).';
         inputs.showExtraSection.checked = true;
@@ -1719,11 +1729,21 @@
         }
       });
 
+      inputs.channelStatus.addEventListener('change', () => {
+        if (state.mode !== 'inactive') {
+          state.lastNonInactiveStatus = inputs.channelStatus.value;
+        }
+      });
+
       el('btnModeStandard').addEventListener('click', () => {
         if (state.mode === 'stub') {
           inputs.channelType.value = state.lastNonStubType || '공개 채널';
         }
-        if (inputs.channelStatus.value === '비활성화') inputs.channelStatus.value = '활성';
+        if (state.mode === 'inactive') {
+          inputs.channelStatus.value = state.lastNonInactiveStatus || '활성';
+        } else if (inputs.channelStatus.value === '비활성화') {
+          inputs.channelStatus.value = '활성';
+        }
         state.mode = 'standard';
         applyModeUI();
       });
@@ -1732,7 +1752,11 @@
         if (state.mode !== 'stub') {
           state.lastNonStubType = inputs.channelType.value;
         }
-        if (inputs.channelStatus.value === '비활성화') inputs.channelStatus.value = '활성';
+        if (state.mode === 'inactive') {
+          inputs.channelStatus.value = state.lastNonInactiveStatus || '활성';
+        } else if (inputs.channelStatus.value === '비활성화') {
+          inputs.channelStatus.value = '활성';
+        }
         state.mode = 'stub';
         applyModeUI();
       });
@@ -1740,6 +1764,11 @@
       el('btnModeInactive').addEventListener('click', () => {
         if (state.mode === 'stub') {
           inputs.channelType.value = state.lastNonStubType || '공개 채널';
+        }
+        if (state.mode !== 'inactive') {
+          state.lastNonInactiveStatus = inputs.channelStatus.value !== '비활성화'
+            ? inputs.channelStatus.value
+            : '활성';
         }
         inputs.channelStatus.value = '비활성화';
         state.mode = 'inactive';
