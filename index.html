@@ -685,19 +685,18 @@
           <div class="form-group" id="channelThemeGroup">
             <label for="channelTheme">테마 (탭 분류)</label>
             <select id="channelTheme">
-              <option value="🎮게임 Game">03 🎮게임 Game</option>
-              <option value="🎀서브컬쳐 Mania">04 🎀서브컬쳐 Mania</option>
-              <option value="✨취미 Hobby">05 ✨취미 Hobby</option>
-              <option value="⚽스포츠 Sport">06 ⚽스포츠 Sport</option>
-              <option value="💹사회 Society">07 💹사회 Society</option>
-              <option value="🔎정보 Info">08 🔎정보 Info</option>
-              <option value="😳생활 Life">09 😳생활 Life</option>
-              <option value="🔞성인 Adult">10 🔞성인 Adult</option>
-              <option value="🌱개인 User">11 🌱개인 User</option>
-              <option value="⚙️직영 Arcalive">12 ⚙️직영 Arcalive</option>
-              <option value="📜미분류 Null">13 📜미분류 Null</option>
-              <option value="❌비활성화 Deactive">14 ❌비활성화 Deactive</option>
+              <option value="게임">게임</option>
+              <option value="서브컬쳐">서브컬쳐</option>
+              <option value="취미">취미</option>
+              <option value="스포츠">스포츠</option>
+              <option value="사회">사회</option>
+              <option value="정보">정보</option>
+              <option value="생활">생활</option>
+              <option value="성인">성인</option>
+              <option value="직영">직영</option>
+              <option value="미분류">미분류</option>
             </select>
+            <span class="hint mode-hidden" id="themeHint"></span>
           </div>
 
           <div class="form-group">
@@ -974,12 +973,32 @@
     (function () {
       'use strict';
 
+      // --- 탭 분류 옵션 상수 ---
+      const STANDARD_THEMES = [
+        { value: '게임', label: '게임' },
+        { value: '서브컬쳐', label: '서브컬쳐' },
+        { value: '취미', label: '취미' },
+        { value: '스포츠', label: '스포츠' },
+        { value: '사회', label: '사회' },
+        { value: '정보', label: '정보' },
+        { value: '생활', label: '생활' },
+        { value: '성인', label: '성인' },
+        { value: '직영', label: '직영' },
+        { value: '미분류', label: '미분류' }
+      ];
+
+      const FIXED_THEMES = {
+        stub: { value: '개인', label: '개인' },
+        inactive: { value: '비활성화', label: '비활성화' }
+      };
+
       // --- 상태 관리 ---
       const state = {
         mode: 'standard',           // 'standard' | 'stub' | 'inactive'
         theme: 'dark',              // 'dark' | 'light'
         view: 'preview',            // 'preview' | 'code'
         simBg: 'dark',              // 'dark' | 'light'
+        lastStandardTheme: '정보',
         lastNonStubType: '공개 채널',
         lastNonInactiveStatus: '활성'
       };
@@ -1196,6 +1215,40 @@
         return `display:inline-block;padding:2px 8px;background-color:${bg};color:${text};border:1px solid ${border};border-radius:999px;font-size:10px;font-weight:bold;line-height:1.35;${extra}`;
       }
 
+      // --- 모드별 테마(탭 분류) 드롭다운 동기화 ---
+      function syncThemeSelect() {
+        const select = inputs.channelTheme;
+        const hint = el('themeHint');
+
+        if (state.mode === 'stub') {
+          const fixed = FIXED_THEMES.stub;
+          select.innerHTML = `<option value="${escapeHtml(fixed.value)}">${escapeHtml(fixed.label)}</option>`;
+          select.value = fixed.value;
+          select.disabled = true;
+          hint.textContent = "토막글(개인 채널) 양식은 '개인'으로 고정돼요.";
+          hint.classList.remove('mode-hidden');
+        } else if (state.mode === 'inactive') {
+          const fixed = FIXED_THEMES.inactive;
+          select.innerHTML = `<option value="${escapeHtml(fixed.value)}">${escapeHtml(fixed.label)}</option>`;
+          select.value = fixed.value;
+          select.disabled = true;
+          hint.textContent = "비활성화 채널 양식은 '비활성화'로 고정돼요.";
+          hint.classList.remove('mode-hidden');
+        } else {
+          select.innerHTML = STANDARD_THEMES
+            .map((t) => `<option value="${escapeHtml(t.value)}">${escapeHtml(t.label)}</option>`)
+            .join('');
+          const validValues = STANDARD_THEMES.map((t) => t.value);
+          select.value = validValues.includes(state.lastStandardTheme)
+            ? state.lastStandardTheme
+            : '정보';
+          state.lastStandardTheme = select.value;
+          select.disabled = false;
+          hint.textContent = '';
+          hint.classList.add('mode-hidden');
+        }
+      }
+
       // --- HTML 코드 생성기 ---
       function generateHtml() {
         const p = PALETTES[state.theme];
@@ -1210,7 +1263,11 @@
           ? `<span style="color:${p.accentStrong};"><a href="${escapedUrl}" style="color:${p.accentStrong};">${escapedUrl}</a></span>`
           : `<span style="color:${p.accentStrong};">https://arca.live/b/주소입력</span>`;
 
-        const themeName = escapeHtml(isStub ? '🌱개인 User' : inputs.channelTheme.value);
+        const themeName = escapeHtml(
+          isInactive
+            ? FIXED_THEMES.inactive.value
+            : (isStub ? FIXED_THEMES.stub.value : inputs.channelTheme.value)
+        );
         const subthemeRaw = inputs.channelSubtheme.value.trim();
         const themeDisplay = subthemeRaw ? `${themeName} / ${escapeHtml(subthemeRaw)}` : themeName;
 
@@ -1512,7 +1569,9 @@
           node.classList.toggle('mode-hidden', !isCompact);
         });
 
-        el('channelThemeGroup').classList.toggle('mode-hidden', isStub);
+        // 테마(탭 분류) 드롭다운 동기화 (항상 표시, 토막글=개인 고정 / 비활성화=비활성화 고정)
+        syncThemeSelect();
+
         inputs.channelType.disabled = isStub;
         if (isStub) {
           inputs.channelType.value = '개인 채널';
@@ -1524,9 +1583,11 @@
         }
         el('statusHint').classList.toggle('mode-hidden', !isInactive);
 
-        inputs.channelSubtheme.placeholder = isStub
-          ? "예: 일상 · 잡담 (비우면 '🌱개인 User'만 표시)"
-          : '예: 아카이브 · 정보 (비우면 테마만 표시)';
+        inputs.channelSubtheme.placeholder = isInactive
+          ? "예: 구 게임 채널 (비우면 '비활성화'만 표시)"
+          : (isStub
+            ? "예: 일상 · 잡담 (비우면 '개인'만 표시)"
+            : '예: 아카이브 · 정보 (비우면 테마만 표시)');
 
         el('subModGroup').classList.toggle('mode-hidden', isCompact);
         el('stubPointsToggleWrap').classList.toggle('mode-hidden', !isCompact);
@@ -1589,7 +1650,12 @@
         inputs.showIcon.checked = true;
         inputs.channelName.value = '채널 위키';
         inputs.channelUrl.value = 'channelwiki';
-        inputs.channelTheme.value = '🔎정보 Info';
+        state.lastStandardTheme = '정보';
+        if (state.mode === 'standard') {
+          inputs.channelTheme.value = '정보';
+        } else {
+          syncThemeSelect();
+        }
         inputs.channelSubtheme.value = '아카이브 · 정보';
         if (state.mode === 'stub') {
           inputs.channelType.value = '개인 채널';
@@ -1616,7 +1682,7 @@
         inputs.introText.value = '아카라이브에 존재하는 크고 작은 채널들을 보기 편하게 기록하고 소개하는 아카이브 채널입니다.\n관심 있는 분야의 숨은 채널을 찾거나 우리 채널을 알리고 싶을 때 편하게 이용할 수 있습니다.';
         inputs.showMoodTags.checked = false;
         inputs.moodTags.value = '정보위주, 아카이브, 뉴비환영';
-        inputs.majorTabs.value = '🎮게임 Game, 🎀서브컬쳐 Mania, ✨취미 Hobby, ⚽스포츠 Sport, 💹사회 Society, 🔎정보 Info, 😳생활 Life, 🔞성인 Adult, 🌱개인 User, ⚙️직영 Arcalive, 📜미분류 Null, ❌비활성화 Deactive';
+        inputs.majorTabs.value = '게임, 서브컬쳐, 취미, 스포츠, 사회, 정보, 생활, 성인, 개인, 직영, 미분류, 비활성화';
         inputs.bestCut.value = '5추천 / 조회 제한 없음';
         inputs.coreRules.value = '깡계 위키 작성·야짤·정치 얘기 1달 차단, 분탕·분쟁 유도 1일 차단(경고성).';
         inputs.showExtraSection.checked = true;
@@ -1723,6 +1789,12 @@
         node.addEventListener('change', render);
       });
 
+      inputs.channelTheme.addEventListener('change', () => {
+        if (state.mode === 'standard') {
+          state.lastStandardTheme = inputs.channelTheme.value;
+        }
+      });
+
       inputs.channelType.addEventListener('change', () => {
         if (state.mode !== 'stub') {
           state.lastNonStubType = inputs.channelType.value;
@@ -1749,6 +1821,9 @@
       });
 
       el('btnModeStub').addEventListener('click', () => {
+        if (state.mode === 'standard') {
+          state.lastStandardTheme = inputs.channelTheme.value;
+        }
         if (state.mode !== 'stub') {
           state.lastNonStubType = inputs.channelType.value;
         }
@@ -1762,6 +1837,9 @@
       });
 
       el('btnModeInactive').addEventListener('click', () => {
+        if (state.mode === 'standard') {
+          state.lastStandardTheme = inputs.channelTheme.value;
+        }
         if (state.mode === 'stub') {
           inputs.channelType.value = state.lastNonStubType || '공개 채널';
         }
