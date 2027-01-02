@@ -861,8 +861,13 @@
           </div>
 
           <div class="form-group full">
-            <label for="extraRelated">연관 · 자매 채널</label>
+            <label for="extraRelated">연관 채널</label>
             <input type="text" id="extraRelated" placeholder="예: 관련 채널명 (arca.live/b/주소) (비우면 자동 생략)" />
+          </div>
+
+          <div class="form-group full">
+            <label for="extraSister">자매 채널</label>
+            <input type="text" id="extraSister" placeholder="예: 자매 채널명 (arca.live/b/주소) (비우면 자동 생략)" />
           </div>
         </div>
       </div>
@@ -1067,6 +1072,7 @@
         extraActivity: el('extraActivity'),
         extraGuides: el('extraGuides'),
         extraRelated: el('extraRelated'),
+        extraSister: el('extraSister'),
         stubSummary: el('stubSummary'),
         showStubMemo: el('showStubMemo'),
         stubMemo: el('stubMemo'),
@@ -1530,9 +1536,11 @@
           const act = inputs.extraActivity.value.trim();
           const gui = inputs.extraGuides.value.trim();
           const rel = inputs.extraRelated.value.trim();
+          const sis = inputs.extraSister.value.trim();
           if (act) extraItems.push({ label: '화력 · 리젠 체감', val: escapeWithBr(act) });
           if (gui) extraItems.push({ label: '대표 고정 글 · 길라잡이', val: escapeWithBr(gui) });
-          if (rel) extraItems.push({ label: '연관 · 자매 채널', val: escapeWithBr(rel) });
+          if (rel) extraItems.push({ label: '연관 채널', val: escapeWithBr(rel) });
+          if (sis) extraItems.push({ label: '자매 채널', val: escapeWithBr(sis) });
 
           if (extraItems.length > 0) {
             const extraRows = extraItems
@@ -1756,6 +1764,7 @@
         inputs.extraActivity.value = '하루 글 10~20개 내외, 저녁 시간대 활발';
         inputs.extraGuides.value = '채널 이용 규정, 게시글 작성 규정 안내, 제보·수정요청 탭 상시 운영';
         inputs.extraRelated.value = '아카라이브 공지 채널 (arca.live/b/breaking)';
+        inputs.extraSister.value = '';
 
         inputs.stubSummary.value = state.mode === 'inactive'
           ? '현재 비활성화(구독자 0명) 상태로 남아 있는 아카라이브 채널입니다.\n과거 다루던 주제나 확인된 특징을 간단히 기록하세요.'
@@ -1790,6 +1799,7 @@
         inputs.extraActivity.value = '';
         inputs.extraGuides.value = '';
         inputs.extraRelated.value = '';
+        inputs.extraSister.value = '';
         inputs.stubSummary.value = '';
         inputs.stubMemo.value = '';
         inputs.triviaText.value = '';
